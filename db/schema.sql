@@ -1,0 +1,46 @@
+-- Postgres tables. Each one holds a pydantic model from models.py.
+-- Nested parts of a model are JSONB columns; they read straight back into the model.
+
+-- Plans that passed the price check. One row per Power to Choose plan. Model: Plan.
+CREATE TABLE plans (
+    ptc_id            TEXT PRIMARY KEY,          -- [idKey] in the export
+    utility           TEXT        NOT NULL,
+    provider          TEXT        NOT NULL,
+    plan_name         TEXT        NOT NULL,
+    term_months       INT         NOT NULL,
+    efl_url           TEXT        NOT NULL,
+    enroll_url        TEXT,
+    renewable_percent NUMERIC,
+    cancellation_fee  TEXT,
+    ptc_prices        JSONB       NOT NULL,      -- AveragePrices, cents per kWh
+    label             JSONB       NOT NULL,      -- LabelExtraction
+    price_check       JSONB       NOT NULL,      -- PriceCheck
+    extracted_at      TIMESTAMPTZ NOT NULL
+);
+
+-- Plans the daily job could not store, for a person to review. Model: PlanForReview.
+CREATE TABLE plans_for_review (
+    ptc_id            TEXT PRIMARY KEY,
+    utility           TEXT        NOT NULL,
+    provider          TEXT        NOT NULL,
+    plan_name         TEXT        NOT NULL,
+    term_months       INT         NOT NULL,
+    efl_url           TEXT        NOT NULL,
+    enroll_url        TEXT,
+    renewable_percent NUMERIC,
+    cancellation_fee  TEXT,
+    ptc_prices        JSONB       NOT NULL,
+    stage             TEXT        NOT NULL,      -- download | extraction | validation
+    reasons           JSONB       NOT NULL,      -- list of plain-language reasons
+    label             JSONB,                     -- what was extracted, when it got that far
+    price_check       JSONB,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- The utility's current delivery charges, used for every shopper's bill. Model: DeliveryCharges.
+CREATE TABLE delivery_charges (
+    utility           TEXT PRIMARY KEY,
+    fixed_dollars     NUMERIC     NOT NULL,
+    per_kwh_cents     NUMERIC     NOT NULL,
+    updated_at        TIMESTAMPTZ NOT NULL
+);

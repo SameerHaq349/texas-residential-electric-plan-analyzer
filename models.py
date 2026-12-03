@@ -5,7 +5,8 @@ Three models, as the spec asks:
 1. `LabelExtraction`: what is read off one label (EFL). This is what the daily job asks Claude to
    fill in, and the only model Claude sees.
 2. `Plan`: one stored plan. The Power to Choose row + the `LabelExtraction` + the price check.
-   It goes into Postgres and comes back out as the same model.
+   It goes into Postgres and comes back out as the same model. A plan that fails along the way is
+   stored as a `PlanForReview` instead.
 3. `PlanResult`: a plan with the costs calculated for one shopper. This is what the API sends the UI.
 
 Standard rules for every value (the field descriptions repeat them, because the descriptions are
@@ -157,10 +158,9 @@ class PriceCheck(BaseModel):
     passed: bool
 
 
-class Plan(BaseModel):
-    """One plan as stored in Postgres."""
+class PtcRow(BaseModel):
+    """One row of the Power to Choose export, after filtering. Column names are in brackets."""
 
-    # From the Power to Choose export (column names in brackets)
     ptc_id: str  # [idKey]
     utility: str  # [TduCompanyName]
     provider: str  # [RepCompany]
@@ -172,12 +172,30 @@ class Plan(BaseModel):
     cancellation_fee: str | None  # [CancelFee], kept as text: "150.00" or "20.00 per month remaining"
     ptc_prices: AveragePrices  # [kwh500] [kwh1000] [kwh2000], converted from dollars to cents
 
-    # From the label
-    label: LabelExtraction
 
-    # From the daily job
+class Plan(PtcRow):
+    """One plan as stored in the `plans` table: the export row, what the label says, and the check."""
+
+    label: LabelExtraction
     price_check: PriceCheck
     extracted_at: datetime
+
+
+class ReviewStage(StrEnum):
+    """Where in the daily job a plan stopped."""
+
+    DOWNLOAD = "download"  # the label could not be downloaded
+    EXTRACTION = "extraction"  # Claude's answer could not be read into LabelExtraction
+    VALIDATION = "validation"  # the values are inconsistent, or the price check failed
+
+
+class PlanForReview(PtcRow):
+    """A plan the daily job could not store, kept in `plans_for_review` for a person to look at."""
+
+    stage: ReviewStage
+    reasons: list[str]
+    label: LabelExtraction | None  # what was extracted, when it got that far
+    price_check: PriceCheck | None
 
 
 # ---------------------------------------------------------------------------
