@@ -27,7 +27,9 @@ def make_client() -> anthropic.Anthropic:
     return anthropic.Anthropic(max_retries=5)
 
 
-def extract_label(client: anthropic.Anthropic, pdf: bytes) -> LabelExtraction:
+def extract_label(client: anthropic.Anthropic, pdf: bytes, utility: str) -> LabelExtraction:
+    """`utility` is the plan's utility as Power to Choose names it. A label that covers several
+    utilities' areas is read for that one."""
     try:
         response = client.messages.parse(
             model=MODEL,
@@ -48,7 +50,7 @@ def extract_label(client: anthropic.Anthropic, pdf: bytes) -> LabelExtraction:
                                 "data": base64.standard_b64encode(pdf).decode("ascii"),
                             },
                         },
-                        {"type": "text", "text": USER_MESSAGE},
+                        {"type": "text", "text": USER_MESSAGE.format(utility=utility)},
                     ],
                 }
             ],

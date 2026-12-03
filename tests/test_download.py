@@ -10,7 +10,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from daily_job.download import DownloadError, label_downloader
+import daily_job.download
+from daily_job.download import USER_AGENT, DownloadError, label_downloader
 
 PDF = b"%PDF-1.4\n% a stand-in label\n%%EOF\n"
 ATTACHMENT = {"Content-Disposition": 'attachment; filename="efl.pdf"'}
@@ -25,11 +26,18 @@ PAGES = {
     "/refused": (403, "text/html", b"Forbidden", {}),
 }
 hits = Counter()
+client_names = {}  # path -> the User-Agent of the last request for it
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         hits[self.path] += 1
+        client_names[self.path] = self.headers.get("User-Agent", "")
+        if self.path == "/fails-the-first-time" and hits[self.path] == 1:
+            self.send_error(503)
+            return
+        if self.path == "/fails-the-first-time":
+            self.path = "/label.pdf"
         if self.path == "/only-a-browser-can-connect" and "python-httpx" in self.headers.get("User-Agent", ""):
             self.connection.close()  # like the two sites whose encryption settings the plain download rejects
             return
@@ -54,6 +62,11 @@ def site():
     server.shutdown()
 
 
+@pytest.fixture(autouse=True)
+def no_waiting(monkeypatch):
+    monkeypatch.setattr(daily_job.download, "RETRY_DELAY_SECONDS", 0)
+
+
 @pytest.fixture(scope="module")
 def download():
     with label_downloader() as download:
@@ -62,6 +75,16 @@ def download():
 
 def test_a_link_that_returns_a_pdf(site, download):
     assert download(site + "/label.pdf") == PDF
+
+
+def test_the_plain_download_names_this_project(site, download):
+    download(site + "/label.pdf")
+    assert client_names["/label.pdf"] == USER_AGENT
+    assert "texas-residential-electric-plan-analyzer" in USER_AGENT
+
+
+def test_a_download_that_fails_once_is_tried_again(site, download):
+    assert download(site + "/fails-the-first-time") == PDF
 
 
 def test_a_page_that_loads_a_pdf_in_the_background(site, download):
@@ -83,15 +106,16 @@ def test_a_web_page_that_is_not_a_label_fails(site, download):
         download(site + "/some-other-page")
 
 
-def test_a_refused_link_fails_and_is_not_tried_again_in_the_browser(site, download):
-    with pytest.raises(DownloadError, match="refused"):
+def test_a_refused_link_fails_and_is_not_tried_again(site, download):
+    with pytest.raises(DownloadError, match="HTTP 403"):
         download(site + "/refused")
     assert hits["/refused"] == 1
 
 
-def test_a_missing_page_fails(site, download):
+def test_a_missing_page_fails_and_is_not_tried_again(site, download):
     with pytest.raises(DownloadError, match="HTTP 404"):
         download(site + "/missing")
+    assert hits["/missing"] == 1
 
 
 def test_a_site_that_cannot_be_reached_fails(download):

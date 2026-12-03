@@ -40,8 +40,13 @@ from models import (
 )
 
 
+# The pair of delivery numbers that sets today's rate must be on at least this share of the labels
+# that print delivery numbers. Below that, the labels disagree too much to trust any one pair.
+MIN_DELIVERY_AGREEMENT = 0.8
+
+
 def current_delivery_charges(labels: list[LabelExtraction]) -> DeliveryCharges:
-    """Oncor's current delivery charges: the pair of numbers printed on the most labels today."""
+    """The utility's current delivery charges: the pair of numbers printed on the most labels today."""
     pairs = Counter(
         (label.delivery_fixed_dollars, label.delivery_per_kwh_cents)
         for label in labels
@@ -49,7 +54,11 @@ def current_delivery_charges(labels: list[LabelExtraction]) -> DeliveryCharges:
     )
     if not pairs:
         raise ValueError("No label printed delivery charges today, so the current charges are unknown.")
-    (fixed_dollars, per_kwh_cents), _ = pairs.most_common(1)[0]
+    (fixed_dollars, per_kwh_cents), count = pairs.most_common(1)[0]
+    if count / pairs.total() < MIN_DELIVERY_AGREEMENT:
+        raise ValueError(
+            f"Labels disagree on delivery charges: the most common pair is on only {count} of {pairs.total()}."
+        )
     return DeliveryCharges(fixed_dollars=fixed_dollars, per_kwh_cents=per_kwh_cents)
 
 
@@ -70,10 +79,11 @@ def price_check_problems(check: PriceCheck) -> list[str]:
 def process_plans(
     rows: list[PtcRow],
     download: Callable[[str], bytes],
-    extract: Callable[[bytes], LabelExtraction],
+    extract: Callable[[bytes, str], LabelExtraction],
 ) -> tuple[list[Plan], list[PlanForReview], DeliveryCharges]:
     """Steps 2 to 6 for every plan. Returns the plans that passed, the ones for review, and the
-    delivery charges used. `download` and `extract` are passed in so tests can replace them."""
+    delivery charges used. `download(url)` and `extract(pdf, utility)` are passed in so tests can
+    replace them."""
     for_review = []
 
     def review(row, stage, reasons, label=None, price_check=None):
@@ -90,7 +100,7 @@ def process_plans(
             review(row, ReviewStage.DOWNLOAD, [str(error)])
             continue
         try:
-            label = extract(pdf)
+            label = extract(pdf, row.utility)
         except ExtractionError as error:
             review(row, ReviewStage.EXTRACTION, [str(error)])
             continue
@@ -120,7 +130,9 @@ def main() -> None:
 
     client = make_client()
     with label_downloader() as download:
-        plans, for_review, delivery = process_plans(rows, download, lambda pdf: extract_label(client, pdf))
+        plans, for_review, delivery = process_plans(
+            rows, download, lambda pdf, utility: extract_label(client, pdf, utility)
+        )
 
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         replace_all(conn, plans, for_review, ONCOR, delivery)

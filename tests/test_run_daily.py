@@ -38,7 +38,8 @@ def download(url: str) -> bytes:
     return url.encode()
 
 
-def extract(pdf: bytes):
+def extract(pdf: bytes, utility: str):
+    assert utility == ONCOR
     return extraction_from_facts(FACTS[pdf.decode()])
 
 
@@ -61,10 +62,10 @@ def test_a_failed_plan_goes_to_review_and_the_rest_carry_on():
             raise DownloadError("the site refused the request (HTTP 403)")
         return download(url)
 
-    def flaky_extract(pdf):
+    def flaky_extract(pdf, utility):
         if pdf == b"0002.pdf":
             raise ExtractionError("the answer was cut off before it was complete")
-        return extract(pdf)
+        return extract(pdf, utility)
 
     rows = [row_for("0000.pdf"), row_for("0001.pdf"), row_for("0002.pdf"), row_for("0003.pdf", term_months=99)]
     plans, for_review, _ = process_plans(rows, flaky_download, flaky_extract)
@@ -84,6 +85,17 @@ def test_current_delivery_charges_are_the_pair_most_labels_print():
     assert current_delivery_charges(labels) == ONCOR_CURRENT
     with pytest.raises(ValueError):
         current_delivery_charges([])
+
+
+def test_no_current_delivery_charges_when_under_80_percent_of_labels_agree():
+    printed = [label for label in map(extraction_from_facts, FACTS.values()) if label.delivery_fixed_dollars]
+    common = [label for label in printed if label.delivery_per_kwh_cents == ONCOR_CURRENT.per_kwh_cents]
+    other = [label for label in printed if label.delivery_per_kwh_cents != ONCOR_CURRENT.per_kwh_cents]
+    assert len(other) == 6  # five Octopus labels and GoodEnergy 24
+
+    assert current_delivery_charges(common[:24] + other) == ONCOR_CURRENT  # 24 of 30 is 80%
+    with pytest.raises(ValueError, match="disagree"):
+        current_delivery_charges(common[:23] + other)  # 23 of 29 is 79%
 
 
 def test_the_results_are_stored_and_read_back(db):

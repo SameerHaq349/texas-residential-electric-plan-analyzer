@@ -59,6 +59,10 @@ including its amounts. Copy only the part that states the rule; do not paraphras
 Residential only. Some labels (Spark Energy, Texans Choice) print a second set of prices and \
 delivery charges for small commercial customers. Ignore those.
 
+One utility only. The message with the label names the utility (the delivery company, also called \
+TDU or TDSP) this plan is listed for. Most labels cover a single utility's area. If a label has \
+sections or columns for several utilities, read every value from the named utility's section.
+
 term_months. The contract length in months. It is usually in the "Type of product / Contract term" \
 rows; on some labels it appears only in the plan name or heading ("PTC 12 MONTH - POSTPAID").
 
@@ -76,7 +80,7 @@ per band, in order, each starting where the last one ended. A rate that applies 
 above a level is two tiers: "The Energy Charge is only applicable to usage above 1000 kWh" with a \
 14¢ rate is 0 to 1000 at 0 cents, then 1000 upward at 14.
 
-Delivery charges are what the utility (TDU or TDSP, here Oncor Electric Delivery) charges to bring \
+Delivery charges are what the utility (for example Oncor Electric Delivery) charges to bring \
 the power to the home: a fixed amount per bill and a rate per kWh. Labels treat them in one of \
 three ways, and delivery_treatment records which:
 - "printed": the label prints both numbers, for example "Oncor Electric Delivery Charges: $4.06 \
@@ -84,9 +88,15 @@ per billing cycle and 6.8673¢ per kWh". Put them in delivery_fixed_dollars and 
 delivery_per_kwh_cents. The per-kWh rate is sometimes printed in dollars ("$0.068673 per kWh"): convert it.
 - "passed_through_not_printed": the label says the charges are passed through to the customer \
 without mark-up but gives no numbers ("TDU charges passed through as billed"). Leave both fields null.
-- "included_in_plan_charges": the label says delivery is already inside the plan's own charges \
-("All delivery charges from your TDU are bundled into your Monthly Base Charge and per kWh \
-rate"). Such labels may print delivery lines of $0.00. Leave both fields null.
+- "included_in_plan_charges": delivery is already inside the plan's own charges. Either the label \
+says so ("All delivery charges from your TDU are bundled into your Monthly Base Charge and per kWh \
+rate"; such labels may print delivery lines of $0.00), or its pricing lists only the provider's \
+base charge and energy charge, with no delivery lines and no statement that delivery charges are \
+added or passed through ("Base Charge: Per Month ($) $4.95. Energy Charge: Per kWh (¢) All kWh \
+14.7000¢" and nothing else). Leave both fields null.
+Nearly every label has a general sentence that the price may change "to reflect actual changes in \
+TDU charges". On its own that sentence does not mean delivery is passed through: a label that \
+passes delivery through says so where it lists the charges.
 
 usage_credits. A credit given on every bill where usage reaches a level ("$125 credit when usage \
 is >= 1,000 kWh in a billing cycle", "Monthly Bill Credit: $125.00 Per billing cycle > 999 kWh"). \
@@ -141,4 +151,7 @@ Terms of Service").
 - The renewable content, the provider's contact details and the fixed-rate disclosures.
 """
 
-USER_MESSAGE = "Read the attached Electricity Facts Label and fill in the model."
+USER_MESSAGE = (
+    "Read the attached Electricity Facts Label and fill in the model. "
+    "This plan is listed for the utility {utility}."
+)

@@ -66,6 +66,12 @@ def test_only_oncor_fixed_postpaid_not_time_of_use_english_rows_are_kept():
     assert [row.ptc_id for row in rows] == ["39673"]
 
 
+def test_green_mountain_is_left_out():
+    green_mountain = WANTED | {"[idKey]": "7", "[RepCompany]": "GREEN MOUNTAIN ENERGY COMPANY"}
+    rows = read_export(export_text(green_mountain, WANTED))
+    assert [row.ptc_id for row in rows] == ["39673"]
+
+
 def test_empty_optional_columns_become_none():
     [row] = read_export(export_text(WANTED | {"[EnrollURL]": "", "[Renewable]": "", "[CancelFee]": " "}))
     assert row.enroll_url is None

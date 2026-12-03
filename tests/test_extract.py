@@ -13,6 +13,7 @@ from daily_job.prompt import PROMPT
 from models import LabelExtraction
 
 PDF = b"%PDF-1.4 a label"
+UTILITY = "ONCOR ELECTRIC DELIVERY COMPANY"
 
 
 class FakeClient:
@@ -38,9 +39,9 @@ def a_label() -> LabelExtraction:
     return extraction_from_facts(load_facts()[0])
 
 
-def test_the_request_carries_the_pdf_the_prompt_and_the_model_to_fill():
+def test_the_request_carries_the_pdf_the_prompt_the_utility_and_the_model_to_fill():
     client = FakeClient(answer(a_label()))
-    assert extract_label(client, PDF) == a_label()
+    assert extract_label(client, PDF, UTILITY) == a_label()
 
     request = client.request
     assert request["model"] == MODEL
@@ -51,6 +52,7 @@ def test_the_request_carries_the_pdf_the_prompt_and_the_model_to_fill():
     assert document["source"]["media_type"] == "application/pdf"
     assert base64.standard_b64decode(document["source"]["data"]) == PDF
     assert text["type"] == "text"
+    assert UTILITY in text["text"]
 
 
 @pytest.mark.parametrize(
@@ -65,11 +67,11 @@ def test_the_request_carries_the_pdf_the_prompt_and_the_model_to_fill():
 )
 def test_an_answer_that_cannot_be_used_is_an_extraction_error(result):
     with pytest.raises(ExtractionError):
-        extract_label(FakeClient(result), PDF)
+        extract_label(FakeClient(result), PDF, UTILITY)
 
 
 def test_a_wrong_api_key_stops_the_job_instead_of_failing_one_label():
     response = httpx.Response(401, request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"))
     error = anthropic.AuthenticationError("invalid x-api-key", response=response, body=None)
     with pytest.raises(anthropic.AuthenticationError):
-        extract_label(FakeClient(error), PDF)
+        extract_label(FakeClient(error), PDF, UTILITY)

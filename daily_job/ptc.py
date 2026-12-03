@@ -6,6 +6,7 @@ Version 1 keeps a plan when all of these are true:
 - it is not prepaid
 - it is not time-of-use
 - the row is the English listing (every plan is listed twice, once per language, with its own id)
+- the provider is not one we leave out on purpose (EXCLUDED_PROVIDERS)
 """
 
 import csv
@@ -19,6 +20,11 @@ from models import AveragePrices, PtcRow
 EXPORT_URL = "https://www.powertochoose.org/en-us/Plan/ExportToCsv"
 
 ONCOR = "ONCOR ELECTRIC DELIVERY COMPANY"
+
+# Providers left out on purpose, named as the export's [RepCompany] column gives them.
+# Green Mountain: its label links do not work, so its plans can never be checked (owner's decision,
+# 2026-12-03). The UI tells shoppers these plans are not included and why.
+EXCLUDED_PROVIDERS = {"GREEN MOUNTAIN ENERGY COMPANY"}
 
 
 def download_export() -> str:
@@ -35,6 +41,7 @@ def is_wanted(row: dict) -> bool:
         and row["[PrePaid]"] == "False"
         and row["[TimeOfUse]"] == "False"
         and row["[Language]"] == "English"
+        and row["[RepCompany]"].strip().upper() not in EXCLUDED_PROVIDERS
     )
 
 
