@@ -1,7 +1,7 @@
 """The checks on an extraction that need no arithmetic."""
 
 from analysis.validate_labels import extraction_from_facts, load_facts
-from daily_job.validate import structure_problems
+from daily_job.validate import export_price_problems, structure_problems
 from models import AveragePrices, DeliveryTreatment, EnergyTier, OneTimeCredit, PtcRow, UsageCredit
 
 
@@ -31,6 +31,32 @@ def test_every_hand_typed_label_has_no_problems():
     for facts in load_facts():
         label = extraction_from_facts(facts)
         assert structure_problems(label, row_for(label)) == [], facts["file"]
+
+
+def test_label_prices_must_be_the_ones_power_to_choose_lists():
+    label = a_label()
+    prices = label.printed_prices
+    assert export_price_problems(label, row_for(label, ptc_prices=prices)) == []
+
+    # A whole number on the label ("12") and the export's dollars turned into cents are the same price.
+    whole = label.model_copy(update={"printed_prices": AveragePrices(kwh_500=12.0, kwh_1000=11.0, kwh_2000=10.0)})
+    listed = AveragePrices(kwh_500=round(0.12 * 100, 4), kwh_1000=round(0.11 * 100, 4), kwh_2000=round(0.10 * 100, 4))
+    assert export_price_problems(whole, row_for(whole, ptc_prices=listed)) == []
+
+    # GoodEnergy 24 on 3 Dec 2026: the label printed 15.6 / 14.7 / 14.3, the export 16.5 / 15.6 / 15.1.
+    stale = label.model_copy(update={"printed_prices": AveragePrices(kwh_500=15.6, kwh_1000=14.7, kwh_2000=14.3)})
+    listed = AveragePrices(kwh_500=16.5, kwh_1000=15.6, kwh_2000=15.1)
+    assert export_price_problems(stale, row_for(stale, ptc_prices=listed)) == [
+        "at 500 kWh the label prints 15.6¢ but Power to Choose lists 16.5¢",
+        "at 1000 kWh the label prints 14.7¢ but Power to Choose lists 15.6¢",
+        "at 2000 kWh the label prints 14.3¢ but Power to Choose lists 15.1¢",
+    ]
+
+    # One level differing is enough.
+    listed = AveragePrices(kwh_500=15.6, kwh_1000=14.8, kwh_2000=14.3)
+    assert export_price_problems(stale, row_for(stale, ptc_prices=listed)) == [
+        "at 1000 kWh the label prints 14.7¢ but Power to Choose lists 14.8¢"
+    ]
 
 
 def test_term_must_match_power_to_choose():

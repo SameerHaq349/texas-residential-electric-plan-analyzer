@@ -1,7 +1,9 @@
 """Daily job, part 5a: checks on an extraction that need no arithmetic.
 
-The price check (calculation.check_prices) is the main validation. These checks come first and
-catch values that make no sense on their own, or that would make the price check meaningless.
+The price check (calculation.check_prices) is the main validation. These checks come first:
+- structure_problems: values that make no sense on their own, or that would make the price check
+  meaningless;
+- export_price_problems: the label's three printed prices against the ones Power to Choose lists.
 Each problem is a plain sentence, stored with the plan in the review table.
 """
 
@@ -67,6 +69,26 @@ def structure_problems(label: LabelExtraction, row: PtcRow) -> list[str]:
         problems.append(f"the card fee is {label.card_fee.percent} percent")
 
     return problems
+
+
+def export_price_problems(label: LabelExtraction, row: PtcRow) -> list[str]:
+    """One sentence for each usage level where the label's printed price is not the price Power to
+    Choose lists for the plan.
+
+    The two come from the provider separately: one is printed on the label, the other is typed into
+    Power to Choose. When they differ, the label is usually out of date or the wrong label was
+    read, so a person looks at the plan. Equal means the same number; the allowance below is only
+    for the way computers store decimals."""
+    levels = [
+        (500, label.printed_prices.kwh_500, row.ptc_prices.kwh_500),
+        (1000, label.printed_prices.kwh_1000, row.ptc_prices.kwh_1000),
+        (2000, label.printed_prices.kwh_2000, row.ptc_prices.kwh_2000),
+    ]
+    return [
+        f"at {kwh} kWh the label prints {printed}¢ but Power to Choose lists {listed}¢"
+        for kwh, printed, listed in levels
+        if abs(printed - listed) > 0.001
+    ]
 
 
 def _tier_problems(label: LabelExtraction) -> list[str]:

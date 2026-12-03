@@ -6,9 +6,11 @@
 2. For each plan: download its label                                  (download.py)
 3.                send the label to Claude                            (extract.py)
 4.                check the answer makes sense on its own             (validate.py)
-5. Work out Oncor's current delivery charges from today's labels
-6. Price check: recalculate each label's three printed prices         (calculation.py)
-7. Replace yesterday's rows in Postgres with today's                  (store.py)
+5.                check the label's printed prices are the ones
+                  Power to Choose lists                               (validate.py)
+6. Work out Oncor's current delivery charges from today's labels
+7. Price check: recalculate each label's three printed prices         (calculation.py)
+8. Replace yesterday's rows in Postgres with today's                  (store.py)
 
 A plan that fails at any point goes to the review table with the reason, and the job carries on
 with the next plan.
@@ -27,7 +29,7 @@ from daily_job.download import DownloadError, label_downloader
 from daily_job.extract import ExtractionError, extract_label, make_client
 from daily_job.ptc import ONCOR, download_export, read_export
 from daily_job.store import replace_all
-from daily_job.validate import structure_problems
+from daily_job.validate import export_price_problems, structure_problems
 from models import (
     DeliveryCharges,
     DeliveryTreatment,
@@ -43,6 +45,9 @@ from models import (
 # The pair of delivery numbers that sets today's rate must be on at least this share of the labels
 # that print delivery numbers. Below that, the labels disagree too much to trust any one pair.
 MIN_DELIVERY_AGREEMENT = 0.8
+# It must also be on at least this many labels. On a day when most labels fail, two or three that
+# happen to agree would otherwise set the rate for every plan.
+MIN_DELIVERY_LABELS = 5
 
 
 def current_delivery_charges(labels: list[LabelExtraction]) -> DeliveryCharges:
@@ -58,6 +63,11 @@ def current_delivery_charges(labels: list[LabelExtraction]) -> DeliveryCharges:
     if count / pairs.total() < MIN_DELIVERY_AGREEMENT:
         raise ValueError(
             f"Labels disagree on delivery charges: the most common pair is on only {count} of {pairs.total()}."
+        )
+    if count < MIN_DELIVERY_LABELS:
+        raise ValueError(
+            f"Too few labels to set delivery charges: the most common pair is on only {count}, "
+            f"and it takes {MIN_DELIVERY_LABELS}."
         )
     return DeliveryCharges(fixed_dollars=fixed_dollars, per_kwh_cents=per_kwh_cents)
 
@@ -81,7 +91,7 @@ def process_plans(
     download: Callable[[str], bytes],
     extract: Callable[[bytes, str], LabelExtraction],
 ) -> tuple[list[Plan], list[PlanForReview], DeliveryCharges]:
-    """Steps 2 to 6 for every plan. Returns the plans that passed, the ones for review, and the
+    """Steps 2 to 7 for every plan. Returns the plans that passed, the ones for review, and the
     delivery charges used. `download(url)` and `extract(pdf, utility)` are passed in so tests can
     replace them."""
     for_review = []
@@ -104,7 +114,7 @@ def process_plans(
         except ExtractionError as error:
             review(row, ReviewStage.EXTRACTION, [str(error)])
             continue
-        problems = structure_problems(label, row)
+        problems = structure_problems(label, row) + export_price_problems(label, row)
         if problems:
             review(row, ReviewStage.VALIDATION, problems, label)
             continue
