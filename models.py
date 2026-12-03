@@ -1,5 +1,6 @@
 """The pydantic models. Approved by the owner on 2026-12-02; ask before changing them.
-(The three flag fields at the end of `LabelExtraction` were added on the owner's say, 2026-12-03.)
+(The three flag fields at the end of `LabelExtraction` were added on the owner's say, 2026-12-03.
+The same day the owner set the rule for a claimed credit's bill number: claimed as soon as it can be.)
 
 Three models, as the spec asks:
 
@@ -95,7 +96,10 @@ class OneTimeFee(BaseModel):
 
 class OneTimeCredit(BaseModel):
     amount_dollars: float = Field(description="The whole credit in dollars, as a positive number.")
-    bill_number: int = Field(description="The bill it lands on. 'After 6 months' is bill 7.")
+    bill_number: int = Field(
+        description="The bill it lands on. 'After 6 months' is bill 7. For a credit that must be claimed: the "
+        "earliest bill it can land on, as if the customer claims it as soon as the label allows."
+    )
     must_be_claimed: bool = Field(description="True when the customer has to ask for it (call, email or send a form).")
     label_wording: str = Field(description="The label's own words for this rule, copied exactly.")
 

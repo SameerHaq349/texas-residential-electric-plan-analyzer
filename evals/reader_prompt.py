@@ -77,7 +77,10 @@ bill it is on (1 at enrollment). label_spread_months: if the label says a share 
 its average prices ("1/12 of this cost is included"), the number of months (12); otherwise null.
 
 one_time_credits: a credit given once, or at stated points, in the contract. One entry per \
-payment, with the bill it lands on. must_be_claimed is true when the customer has to ask for it.
+payment, with the bill it lands on. must_be_claimed is true when the customer has to ask for it. \
+For a credit that must be claimed, the bill is the earliest one it can land on, as if the customer \
+claims it as soon as the label allows; that the bill depends on when they claim is not a reason to \
+flag.
 
 card_fee: a fee for paying by credit or debit card, as a percent of the payment (2 for 2%).
 

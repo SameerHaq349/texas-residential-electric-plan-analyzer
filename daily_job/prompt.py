@@ -150,7 +150,10 @@ opposed to every bill. Store each payment as its own entry with the bill it land
 must_be_claimed is true when the customer has to do something to receive it (call, email, return \
 a form). Example: "A $100 credit will reflect on the first bill after you contact SmartEnergy by \
 phone or email to claim the rebate. The second $100 credit will be applied after 6 months and the \
-redemption form is received" is two entries of 100, on bills 1 and 7, both claimed.
+redemption form is received" is two entries of 100, on bills 1 and 7, both claimed. For a credit \
+that must be claimed, the bill is the earliest one it can land on: assume the customer claims it \
+as soon as the label allows. That the real bill depends on when the customer claims is not a \
+reason to flag the label.
 
 card_fee. A percentage fee for paying by credit or debit card ("Credit Card Processing Fee: 2% per \
 transaction"). Store 2 for 2%.
