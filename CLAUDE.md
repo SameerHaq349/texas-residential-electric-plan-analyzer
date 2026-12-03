@@ -24,7 +24,7 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - `calculation.py`: all the bill math, including the price check the daily job reuses.
 - `db/schema.sql`: the three Postgres tables (`plans`, `plans_for_review`, `delivery_charges`).
 - `daily_job/`: `ptc.py` (export + filter), `download.py` (labels), `prompt.py` + `extract.py`
-  (Claude), `validate.py` (structure checks; label prices against export prices), `store.py`
+  (Claude), `validate.py` (flags; structure checks; label prices against export prices), `store.py`
   (Postgres), `run_daily.py` (runs it all).
 - `analysis/label_facts/`: one JSON per label, typed in by hand from the label.
 - `analysis/efl-findings.md`: what the labels contain, and the decisions still open.
@@ -42,7 +42,10 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - A label whose three printed prices are not the ones the export lists goes to the review table.
 - A label that never mentions delivery charges has none added. We do what the label says.
 - An unhandled case is flagged for a person; then the model, calculation and prompt are extended
-  and every test, eval and validation is re-run.
+  and every test, eval and validation is re-run. The extraction flags a label with `flagged`,
+  `flag_reason` and `unhandled_rules`; a flagged label goes to review and is not priced.
+- The three agents plus a fourth for free text are for building the evals only (Step 4). The daily
+  job reads each label once.
 - Label delivery numbers are for checking the label only; bills use one current Oncor rate.
 - Shopper defaults: on autopay, credits claimed. Disclaimers in the UI where that changes a plan.
 - English listings only. No label date. Cancellation fee and renewable % come from the export.
@@ -52,8 +55,6 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - The utility whose section of a label is read comes from the plan's export row, never hard-coded.
 
 ## Open, waiting for the owner
-- How the extraction flags a rule that fits no field: a list of the label's sentences, or a yes/no
-  flag. The owner is choosing. (Not added; it changes the models.)
 - Check each rule's `label_wording` against the PDF's text? Decide after Step 5. (Not built.)
 - Remembering a person's review decision. The review table is replaced daily, so Octopus Octo
   Simple 14 (English listing, Spanish label), Spark Sure Saver 12 and any label whose prices differ
@@ -68,9 +69,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 ## Progress
 - Step 1 (analyze the labels, write the calculation logic): done. 144 of 145 labels match their
   printed prices; Spark Sure Saver 12 is the one held for review.
-- Step 2 (pydantic models, then Postgres schema): models approved, schema and storage code written
-  and tested. The tables are not yet created in the real `plan_analyzer` database: it still holds
-  tables from the earlier build, and dropping them needs the owner's OK.
+- Step 2 (pydantic models, then Postgres schema): done. Models approved; the three tables exist in the
+  `plan_analyzer` database (empty until the first real run of the daily job).
 - Step 3 (extraction pipeline): built and tested with the API faked; one real label has gone
   through extraction and the price check. 144 of today's 145 labels download. Under review with
   the owner (see the open items above).
