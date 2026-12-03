@@ -17,6 +17,10 @@ from models import LabelExtraction, UsageCredit
 
 FACTS = {facts["file"].removesuffix(".pdf"): facts for facts in load_facts()}
 
+# Spark Sure Saver 12: the label's words and its printed prices disagree, so the right reading of
+# the label does not reproduce its prices. The daily job holds it for review.
+WORDING_AND_ARITHMETIC_DISAGREE = {"0028"}
+
 
 def label(name: str) -> LabelExtraction:
     return extraction_from_facts(FACTS[name])
@@ -187,14 +191,46 @@ def test_labels_are_sorted_into_agreed_differing_and_unread(tmp_path):
     assert "9.95" in report
 
 
+def test_a_difference_the_owner_settled_becomes_an_eval(tmp_path):
+    flagged = label("0000").model_copy(update={"flagged": True, "flag_reason": "looks odd"})
+    save(tmp_path, READERS[0], "0000", flagged)
+    for model in READERS[1:]:
+        save(tmp_path, model, "0000", label("0000"))
+    hand_typed = {"0000": label("0000")}
+
+    # Not settled: it stays a difference.
+    assert list(compare_all(["0000"], tmp_path, hand_typed)["disagreed"]) == ["0000"]
+
+    # Settled as not flagged: the eval is the first reader that said so, here the second one.
+    settled = {"0000": {"values": {"flagged": False}, "why": "nothing odd about it"}}
+    result = compare_all(["0000"], tmp_path, hand_typed, settled)
+    assert result["disagreed"] == {}
+    assert result["settled"]["0000"]["reading"] == label("0000")
+    assert "nothing odd about it" in write_report(result, {})
+
+    # A settled value for another field does not cover this difference.
+    other = {"0000": {"values": {"requires_autopay": False}}}
+    assert list(compare_all(["0000"], tmp_path, hand_typed, other)["disagreed"]) == ["0000"]
+
+    # A settled value no reader gave is not made up: the label stays a difference.
+    save(tmp_path, READERS[0], "0001", label("0001").model_copy(update={"term_months": 5}))
+    for model in READERS[1:]:
+        save(tmp_path, model, "0001", label("0001").model_copy(update={"term_months": 6}))
+    nobody = {"0001": {"values": {"term_months": 7}}}
+    assert list(compare_all(["0001"], tmp_path, {}, nobody)["disagreed"]) == ["0001"]
+
+
 # --- the evals as tests of the calculation -----------------------------------------------------
 
 
 def test_the_calculation_reproduces_the_printed_prices_of_every_eval():
-    """Each eval is a label three independent readers agreed on. From its values, the calculation
-    must give the three average prices the label prints."""
+    """Each eval is a label three independent readers agreed on, or the owner settled. From its
+    values, the calculation must give the three average prices the label prints."""
     evals = sorted(EXPECTED_DIR.glob("*.json"))
-    assert len(evals) >= 139
+    assert len(evals) == 145
     for path in evals:
         check = check_prices(LabelExtraction(**json.loads(path.read_text())), ONCOR_CURRENT)
-        assert check.passed, f"{path.stem}: printed {check.printed}, calculated {check.calculated}"
+        if path.stem in WORDING_AND_ARITHMETIC_DISAGREE:
+            assert not check.passed, f"{path.stem} now passes: take it off the list"
+        else:
+            assert check.passed, f"{path.stem}: printed {check.printed}, calculated {check.calculated}"

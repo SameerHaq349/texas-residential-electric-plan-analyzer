@@ -10,6 +10,8 @@ the label is flagged and whether it lists any rule that fits no field. Free text
   answer (its wording is kept for people to read; it is not graded).
 - They differ: the label and the differing fields are listed in evals/report.md, for the owner and
   Claude to settle by looking at the label.
+- Settled: the owner's answer for a differing field is written in evals/settled.json. The label
+  then becomes an eval, using the first reader whose answer matches what was settled.
 
 Nothing here calls the API. The report also notes where an agreed answer differs from the values
 typed in by hand in Step 1, since three readers can share a mistake.
@@ -25,6 +27,7 @@ from models import LabelExtraction
 HERE = Path(__file__).parent
 EXPECTED_DIR = HERE / "expected"
 REPORT = HERE / "report.md"
+SETTLED = HERE / "settled.json"  # {label: {"values": {field: value}, "why": "..."}}
 
 FREE_TEXT = {"label_wording", "flag_reason"}
 
@@ -80,9 +83,24 @@ def load_readings(label: str, readings_dir: Path) -> list[LabelExtraction] | Non
     return [LabelExtraction(**json.loads(path.read_text())["label"]) for path in paths]
 
 
-def compare_all(labels: list[str], readings_dir: Path, hand_typed: dict[str, LabelExtraction]) -> dict:
-    """Sort every label into: agreed, disagreed (with the fields), or not read by all three yet."""
-    result = {"agreed": {}, "disagreed": {}, "unread": [], "differs_from_step_1": {}}
+def settled_reading(readings: list[LabelExtraction], answers: list[dict], fields: list[str], settled: dict):
+    """The first reader's answer that matches the owner's settled values, when those values cover
+    every field the readers differ on. None if they do not, or if no reader gave that answer."""
+    if not set(fields) <= set(settled):
+        return None
+    for reading, answer in zip(readings, answers):
+        if all(field_value(answer, field) == settled[field] for field in fields):
+            return reading
+    return None
+
+
+def compare_all(
+    labels: list[str], readings_dir: Path, hand_typed: dict[str, LabelExtraction], settled: dict | None = None
+) -> dict:
+    """Sort every label into: agreed, settled by the owner, disagreed (with the fields), or not read
+    by all three yet. `settled` is {label: {"values": {field: value}, "why": "..."}}."""
+    settled = settled or {}
+    result = {"agreed": {}, "settled": {}, "disagreed": {}, "unread": [], "differs_from_step_1": {}}
     for label in labels:
         readings = load_readings(label, readings_dir)
         if readings is None:
@@ -91,6 +109,11 @@ def compare_all(labels: list[str], readings_dir: Path, hand_typed: dict[str, Lab
         answers = [concrete(reading) for reading in readings]
         fields = differing_fields(answers)
         if fields:
+            decision = settled.get(label, {})
+            reading = settled_reading(readings, answers, fields, decision.get("values", {}))
+            if reading is not None:
+                result["settled"][label] = {"reading": reading, "fields": fields, "decision": decision}
+                continue
             result["disagreed"][label] = {
                 field: {model: field_value(answer, field) for model, answer in zip(READERS, answers)}
                 for field in fields
@@ -109,7 +132,7 @@ def compare_all(labels: list[str], readings_dir: Path, hand_typed: dict[str, Lab
 
 
 def write_report(result: dict, names: dict[str, str]) -> str:
-    total = len(result["agreed"]) + len(result["disagreed"]) + len(result["unread"])
+    total = len(result["agreed"]) + len(result["settled"]) + len(result["disagreed"]) + len(result["unread"])
     lines = [
         "# Eval build report",
         "",
@@ -117,7 +140,8 @@ def write_report(result: dict, names: dict[str, str]) -> str:
         "",
         f"- Labels: {total}",
         f"- All three readers agree on every concrete field: {len(result['agreed'])}",
-        f"- Readers differ: {len(result['disagreed'])}",
+        f"- Readers differed, settled by the owner: {len(result['settled'])}",
+        f"- Readers differ, not settled: {len(result['disagreed'])}",
         f"- Not yet read by all three: {len(result['unread'])}",
         f"- Agreed, but different from the Step 1 hand-typed values: {len(result['differs_from_step_1'])}",
         "",
@@ -137,7 +161,13 @@ def write_report(result: dict, names: dict[str, str]) -> str:
                     lines.append(f"  - {who}: `{json.dumps(value)}`")
             lines.append("")
 
-    section("Readers differ", result["disagreed"])
+    section("Readers differ, not settled", result["disagreed"])
+    if result["settled"]:
+        lines.extend(["", "## Readers differed, settled by the owner", ""])
+        for label, entry in result["settled"].items():
+            values = ", ".join(f"`{field}` = `{json.dumps(entry['decision']['values'][field])}`" for field in entry["fields"])
+            lines.append(f"- {label} ({names.get(label, 'unknown plan')}): {values}. {entry['decision'].get('why', '')}")
+        lines.append("")
     section("Agreed, but different from Step 1", result["differs_from_step_1"])
     if result["unread"]:
         lines.extend(["", "## Not yet read by all three", "", ", ".join(result["unread"])])
@@ -150,16 +180,21 @@ def main() -> None:
     names = {label: f"{f['provider']} / {f['plan']}" for label, f in facts.items()}
     labels = sorted(path.stem for path in PDFS_DIR.glob("*.pdf"))
 
-    result = compare_all(labels, READINGS_DIR, hand_typed)
+    settled = json.loads(SETTLED.read_text()) if SETTLED.exists() else {}
+    result = compare_all(labels, READINGS_DIR, hand_typed, settled)
 
     EXPECTED_DIR.mkdir(exist_ok=True)
     for old in EXPECTED_DIR.glob("*.json"):
         old.unlink()
-    for label, reading in result["agreed"].items():
+    evals = result["agreed"] | {label: entry["reading"] for label, entry in result["settled"].items()}
+    for label, reading in sorted(evals.items()):
         (EXPECTED_DIR / f"{label}.json").write_text(json.dumps(reading.model_dump(mode="json"), indent=1) + "\n")
     REPORT.write_text(write_report(result, names))
 
-    print(f"agreed: {len(result['agreed'])}   differ: {len(result['disagreed'])}   unread: {len(result['unread'])}")
+    print(
+        f"agreed: {len(result['agreed'])}   settled: {len(result['settled'])}   "
+        f"differ: {len(result['disagreed'])}   unread: {len(result['unread'])}"
+    )
     print(f"agreed but different from Step 1: {len(result['differs_from_step_1'])}")
     print(f"Evals written to {EXPECTED_DIR.relative_to(HERE.parent)}/, report to {REPORT.relative_to(HERE.parent)}")
 
