@@ -1,0 +1,136 @@
+"""The daily job, start to finish.
+
+    uv run python -m daily_job.run_daily
+
+1. Download the Power to Choose export and keep the rows we want      (ptc.py)
+2. For each plan: download its label                                  (download.py)
+3.                send the label to Claude                            (extract.py)
+4.                check the answer makes sense on its own             (validate.py)
+5. Work out Oncor's current delivery charges from today's labels
+6. Price check: recalculate each label's three printed prices         (calculation.py)
+7. Replace yesterday's rows in Postgres with today's                  (store.py)
+
+A plan that fails at any point goes to the review table with the reason, and the job carries on
+with the next plan.
+"""
+
+import os
+from collections import Counter
+from collections.abc import Callable
+from datetime import datetime, timezone
+
+import psycopg
+from dotenv import load_dotenv
+
+from calculation import check_prices
+from daily_job.download import DownloadError, label_downloader
+from daily_job.extract import ExtractionError, extract_label, make_client
+from daily_job.ptc import ONCOR, download_export, read_export
+from daily_job.store import replace_all
+from daily_job.validate import structure_problems
+from models import (
+    DeliveryCharges,
+    DeliveryTreatment,
+    LabelExtraction,
+    Plan,
+    PlanForReview,
+    PriceCheck,
+    PtcRow,
+    ReviewStage,
+)
+
+
+def current_delivery_charges(labels: list[LabelExtraction]) -> DeliveryCharges:
+    """Oncor's current delivery charges: the pair of numbers printed on the most labels today."""
+    pairs = Counter(
+        (label.delivery_fixed_dollars, label.delivery_per_kwh_cents)
+        for label in labels
+        if label.delivery_treatment == DeliveryTreatment.PRINTED
+    )
+    if not pairs:
+        raise ValueError("No label printed delivery charges today, so the current charges are unknown.")
+    (fixed_dollars, per_kwh_cents), _ = pairs.most_common(1)[0]
+    return DeliveryCharges(fixed_dollars=fixed_dollars, per_kwh_cents=per_kwh_cents)
+
+
+def price_check_problems(check: PriceCheck) -> list[str]:
+    """One sentence for each usage level where the calculated price is not the printed one."""
+    levels = [
+        (500, check.printed.kwh_500, check.calculated.kwh_500),
+        (1000, check.printed.kwh_1000, check.calculated.kwh_1000),
+        (2000, check.printed.kwh_2000, check.calculated.kwh_2000),
+    ]
+    rounded = [(kwh, printed, round(calculated, 2)) for kwh, printed, calculated in levels]
+    return [
+        f"at {kwh} kWh the label prints {printed}¢ but the extracted values give {calculated}¢"
+        for kwh, printed, calculated in rounded
+        if round(calculated, 1) != printed
+    ] or ["the calculated prices do not match the printed ones"]
+
+
+def process_plans(
+    rows: list[PtcRow],
+    download: Callable[[str], bytes],
+    extract: Callable[[bytes], LabelExtraction],
+) -> tuple[list[Plan], list[PlanForReview], DeliveryCharges]:
+    """Steps 2 to 6 for every plan. Returns the plans that passed, the ones for review, and the
+    delivery charges used. `download` and `extract` are passed in so tests can replace them."""
+    for_review = []
+
+    def review(row, stage, reasons, label=None, price_check=None):
+        for_review.append(
+            PlanForReview(**row.model_dump(), stage=stage, reasons=reasons, label=label, price_check=price_check)
+        )
+
+    extracted: list[tuple[PtcRow, LabelExtraction]] = []
+    for number, row in enumerate(rows, start=1):
+        print(f"[{number}/{len(rows)}] {row.provider} / {row.plan_name}", flush=True)
+        try:
+            pdf = download(row.efl_url)
+        except DownloadError as error:
+            review(row, ReviewStage.DOWNLOAD, [str(error)])
+            continue
+        try:
+            label = extract(pdf)
+        except ExtractionError as error:
+            review(row, ReviewStage.EXTRACTION, [str(error)])
+            continue
+        problems = structure_problems(label, row)
+        if problems:
+            review(row, ReviewStage.VALIDATION, problems, label)
+            continue
+        extracted.append((row, label))
+
+    delivery = current_delivery_charges([label for _, label in extracted])
+
+    plans = []
+    now = datetime.now(timezone.utc)
+    for row, label in extracted:
+        check = check_prices(label, delivery)
+        if check.passed:
+            plans.append(Plan(**row.model_dump(), label=label, price_check=check, extracted_at=now))
+        else:
+            review(row, ReviewStage.VALIDATION, price_check_problems(check), label, check)
+    return plans, for_review, delivery
+
+
+def main() -> None:
+    load_dotenv()
+    rows = read_export(download_export())
+    print(f"Power to Choose plans to process: {len(rows)}")
+
+    client = make_client()
+    with label_downloader() as download:
+        plans, for_review, delivery = process_plans(rows, download, lambda pdf: extract_label(client, pdf))
+
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        replace_all(conn, plans, for_review, ONCOR, delivery)
+
+    print(f"Stored: {len(plans)} plans, {len(for_review)} for review.")
+    print(f"Oncor delivery charges: ${delivery.fixed_dollars} per bill + {delivery.per_kwh_cents}¢ per kWh")
+    for item in for_review:
+        print(f"  REVIEW ({item.stage}) {item.provider} / {item.plan_name}: {'; '.join(item.reasons)}")
+
+
+if __name__ == "__main__":
+    main()

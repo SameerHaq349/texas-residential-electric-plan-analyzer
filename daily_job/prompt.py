@@ -81,7 +81,7 @@ the power to the home: a fixed amount per bill and a rate per kWh. Labels treat 
 three ways, and delivery_treatment records which:
 - "printed": the label prints both numbers, for example "Oncor Electric Delivery Charges: $4.06 \
 per billing cycle and 6.8673¢ per kWh". Put them in delivery_fixed_dollars and \
-delivery_per_kwh_cents. The per-kWh rate is often printed in dollars ("$0.068673 per kWh"): convert it.
+delivery_per_kwh_cents. The per-kWh rate is sometimes printed in dollars ("$0.068673 per kWh"): convert it.
 - "passed_through_not_printed": the label says the charges are passed through to the customer \
 without mark-up but gives no numbers ("TDU charges passed through as billed"). Leave both fields null.
 - "included_in_plan_charges": the label says delivery is already inside the plan's own charges \
@@ -98,7 +98,7 @@ exactly as printed. The program adds every credit whose level is reached, so do 
 minimum_usage_fee. A fee charged on bills where usage is below a level ("A Minimum Usage Fee of \
 $4.99 will apply to billing cycles less than 400 kWh").
 
-autopay_credit and no_autopay_fee. These are opposites, and a label has at most one of them. \
+autopay_credit and no_autopay_fee. These are opposites, and a label usually has only one of them. \
 autopay_credit is money taken off each bill while the customer is on automatic payments ("Autopay \
 Discount: $5.00 per billing cycle", "Auto Pay & Paperless Credit: $5.00 per month"). \
 no_autopay_fee is money added to each bill when the customer is not on automatic payments \
