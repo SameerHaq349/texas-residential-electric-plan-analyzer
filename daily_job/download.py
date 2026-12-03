@@ -1,0 +1,104 @@
+"""Daily job, part 3: get each label (EFL) as a PDF.
+
+Most links return the PDF directly. The rest are web pages, so they are opened in a headless
+browser, which takes the label in whichever of these ways the page offers it:
+
+1. the page loads a PDF in the background (Express, Veteran, TriEagle);
+2. the page starts a file download (Tara, Amigo);
+3. the page shows the label as a web page with no PDF at all (Octopus), so the page is printed to PDF.
+
+A link the site refuses (HTTP 401 or 403) is not retried any other way. It is reported as a
+download failure and the plan goes to the review table.
+"""
+
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+import httpx
+from playwright.sync_api import Browser, sync_playwright
+from playwright.sync_api import Error as BrowserError
+
+DIRECT_TIMEOUT_SECONDS = 30
+BROWSER_TIMEOUT_MS = 45_000
+
+
+class DownloadError(Exception):
+    """The label could not be downloaded. The message says why, in plain words."""
+
+
+def is_pdf(body: bytes) -> bool:
+    return b"%PDF-" in body[:1024]
+
+
+def download_label(url: str, http: httpx.Client, browser: Browser) -> bytes:
+    """The label behind `url` as PDF bytes. Raises DownloadError when it cannot be had."""
+    try:
+        response = http.get(url)
+    except httpx.HTTPError:
+        # Could not connect the plain way (two sites use old encryption settings). Try the browser.
+        return download_with_browser(url, browser)
+    if response.status_code in (401, 403):
+        raise DownloadError(f"the site refused the request (HTTP {response.status_code})")
+    if is_pdf(response.content):
+        return response.content
+    return download_with_browser(url, browser)
+
+
+def download_with_browser(url: str, browser: Browser) -> bytes:
+    context = browser.new_context(accept_downloads=True)
+    try:
+        page = context.new_page()
+        pdf_responses = []
+        downloads = []
+        page.on("response", lambda r: pdf_responses.append(r) if "pdf" in r.headers.get("content-type", "") else None)
+        page.on("download", downloads.append)
+
+        main_response = None
+        try:
+            main_response = page.goto(url, wait_until="networkidle", timeout=BROWSER_TIMEOUT_MS)
+        except BrowserError as error:
+            if "Download is starting" not in str(error):
+                raise DownloadError(f"the page did not load: {str(error).splitlines()[0]}") from error
+            if not downloads:
+                downloads.append(page.wait_for_event("download", timeout=BROWSER_TIMEOUT_MS))
+
+        # 1. A PDF the page loaded in the background.
+        for response in pdf_responses:
+            try:
+                body = response.body()
+            except BrowserError:
+                continue  # the browser handed this one to its downloader; it is picked up below
+            if is_pdf(body):
+                return body
+
+        # 2. A file the page downloaded.
+        for download in downloads:
+            body = Path(download.path()).read_bytes()
+            if is_pdf(body):
+                return body
+
+        # 3. The label shown as a web page: print it to PDF.
+        if main_response is None or not main_response.ok:
+            status = main_response.status if main_response else "no response"
+            if status in (401, 403):
+                raise DownloadError(f"the site refused the request (HTTP {status})")
+            raise DownloadError(f"the link did not return a label (HTTP {status})")
+        if "electricity facts label" not in page.inner_text("body").lower():
+            raise DownloadError("the link opens a web page that is not an Electricity Facts Label")
+        return page.pdf(format="Letter", print_background=True)
+    except BrowserError as error:
+        raise DownloadError(f"the browser failed: {str(error).splitlines()[0]}") from error
+    finally:
+        context.close()
+
+
+@contextmanager
+def label_downloader() -> Iterator[Callable[[str], bytes]]:
+    """Gives a function that downloads one label. One HTTP client and one browser serve the whole run."""
+    with httpx.Client(timeout=DIRECT_TIMEOUT_SECONDS, follow_redirects=True) as http, sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            yield lambda url: download_label(url, http, browser)
+        finally:
+            browser.close()
