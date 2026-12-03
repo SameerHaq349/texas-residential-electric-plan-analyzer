@@ -1,7 +1,8 @@
 """Step 1 check: does the calculation reproduce the prices printed on every label?
 
-Reads analysis/label_facts/*.json (typed in by hand from each label), calculates the average price
-at 500, 1,000 and 2,000 kWh with calculation.py, and writes analysis/validation.csv.
+Reads analysis/label_facts/*.json (typed in by hand from each label), turns each into the
+LabelExtraction model, runs the same price check the daily job will use, and writes
+analysis/validation.csv.
 
 Run from the repo root:  uv run python -m analysis.validate_labels
 """
@@ -10,51 +11,51 @@ import csv
 import json
 from pathlib import Path
 
-from calculation import (
+from calculation import check_prices, term_bills
+from models import (
+    AveragePrices,
+    DeliveryCharges,
+    DeliveryTreatment,
     EnergyTier,
+    LabelExtraction,
     MinimumUsageFee,
-    OneTimeItem,
-    Plan,
+    OneTimeCredit,
+    OneTimeFee,
     Shopper,
     UsageCredit,
-    label_average_price_cents,
-    term_bills,
 )
 
 HERE = Path(__file__).parent
 FACTS_DIR = HERE / "label_facts"
 REPORT = HERE / "validation.csv"
 
-# Oncor's delivery charges, used only for labels that say delivery is passed through but print no
-# numbers. This is the pair printed on 110 of the 116 labels that do print numbers.
-ONCOR_FIXED_DOLLARS = 4.06
-ONCOR_PER_KWH_CENTS = 6.8673
+# Oncor's current delivery charges: the pair printed on 110 of the 116 labels that print numbers.
+ONCOR_CURRENT = DeliveryCharges(fixed_dollars=4.06, per_kwh_cents=6.8673)
 
-USAGE_LEVELS = (500, 1000, 2000)
-
-# A calculated price matches when it rounds to the printed one. Printed prices have one decimal,
-# so that is within 0.05 cents. The tiny extra allows for floating-point noise at exactly 0.05.
-PRICE_TOLERANCE_CENTS = 0.05 + 1e-9
 EXAMPLE_TOLERANCE_DOLLARS = 0.005 + 1e-9
+
+TREATMENTS = {
+    "listed": DeliveryTreatment.PRINTED,
+    "passed_through_no_numbers_printed": DeliveryTreatment.PASSED_THROUGH_NOT_PRINTED,
+    "bundled_into_plan_charges": DeliveryTreatment.INCLUDED_IN_PLAN_CHARGES,
+}
 
 
 def load_facts() -> list[dict]:
     return [json.loads(p.read_text()) for p in sorted(FACTS_DIR.glob("*.json"))]
 
 
-def plan_from_facts(facts: dict) -> Plan:
-    """Turn one label's facts into the Plan the calculation uses."""
-    delivery = facts["delivery"]
-    if delivery["treatment"] == "passed_through_no_numbers_printed":
-        fixed, per_kwh = ONCOR_FIXED_DOLLARS, ONCOR_PER_KWH_CENTS
-    else:  # "listed" uses the label's numbers; "bundled_into_plan_charges" is stored as zero
-        fixed, per_kwh = delivery["fixed_dollars"], delivery["per_kwh_cents"]
+def extraction_from_facts(facts: dict) -> LabelExtraction:
+    """Turn one label's hand-typed facts into the LabelExtraction model."""
+    treatment = TREATMENTS[facts["delivery"]["treatment"]]
+    printed_delivery = treatment == DeliveryTreatment.PRINTED
 
     autopay_credit = 0.0
     no_autopay_fee = 0.0
     card_fee_percent = 0.0
     min_fee = None
-    one_time = []
+    one_time_fees = []
+    one_time_credits = []
     for item in facts["other_items"]:
         kind = item["kind"]
         if kind in ("credit_when_on_autopay", "credit_when_on_autopay_and_paperless"):
@@ -64,63 +65,62 @@ def plan_from_facts(facts: dict) -> Plan:
         elif kind == "card_processing_fee":
             card_fee_percent = item["percent"]
         elif kind == "minimum_usage_fee":
-            min_fee = MinimumUsageFee(item["applies_when_usage_below_kwh"], item["amount_dollars"])
+            min_fee = MinimumUsageFee(
+                waived_at_kwh=item["applies_when_usage_below_kwh"], amount_dollars=item["amount_dollars"]
+            )
         elif kind == "one_time_fee":
-            one_time.append(
-                OneTimeItem(
+            one_time_fees.append(
+                OneTimeFee(
                     amount_dollars=item["amount_dollars"],
                     bill_number=item["bill_number"],
-                    must_be_claimed=False,
                     label_spread_months=item.get("printed_prices_spread_it_over_months"),
                 )
             )
         elif kind == "one_time_credit_customer_must_claim":
-            one_time.append(
-                OneTimeItem(
-                    amount_dollars=-item["amount_dollars"],
-                    bill_number=item["bill_number"],
-                    must_be_claimed=True,
-                    label_spread_months=None,
-                )
+            one_time_credits.append(
+                OneTimeCredit(amount_dollars=item["amount_dollars"], bill_number=item["bill_number"], must_be_claimed=True)
             )
         else:
             raise ValueError(f"{facts['file']}: unknown item kind {kind!r}")
 
-    return Plan(
+    printed = facts["printed_avg_price_cents"]
+    return LabelExtraction(
+        term_months=facts["term_months"],
+        label_date=facts["label_date"],
+        printed_prices=AveragePrices(kwh_500=printed["500"], kwh_1000=printed["1000"], kwh_2000=printed["2000"]),
         base_charge_dollars=facts["base_charge_dollars"],
-        energy_tiers=tuple(
-            EnergyTier(t["from_kwh"], t["to_kwh"], t["rate_cents"]) for t in facts["energy_charge_tiers"]
-        ),
-        delivery_fixed_dollars=fixed,
-        delivery_per_kwh_cents=per_kwh,
-        usage_credits=tuple(UsageCredit(c["min_kwh"], c["amount_dollars"]) for c in facts["usage_credits"]),
+        energy_tiers=[EnergyTier(**tier) for tier in facts["energy_charge_tiers"]],
+        delivery_treatment=treatment,
+        delivery_fixed_dollars=facts["delivery"]["fixed_dollars"] if printed_delivery else None,
+        delivery_per_kwh_cents=facts["delivery"]["per_kwh_cents"] if printed_delivery else None,
+        usage_credits=[UsageCredit(min_kwh=c["min_kwh"], amount_dollars=c["amount_dollars"]) for c in facts["usage_credits"]],
         minimum_usage_fee=min_fee,
         autopay_credit_dollars=autopay_credit,
         no_autopay_fee_dollars=no_autopay_fee,
-        one_time_items=tuple(one_time),
+        one_time_fees=one_time_fees,
+        one_time_credits=one_time_credits,
         card_fee_percent=card_fee_percent,
+        requires_autopay=any(r.startswith("autopay") for r in facts["requirements"]),
+        requires_paperless=any("paperless" in r for r in facts["requirements"]),
     )
 
 
 def check_label(facts: dict) -> dict:
     """One row of the report: printed and calculated price at each usage level, and whether they match."""
-    plan = plan_from_facts(facts)
-    row = {
+    check = check_prices(extraction_from_facts(facts), ONCOR_CURRENT)
+    return {
         "file": facts["file"],
         "provider": facts["provider"],
         "plan": facts["plan"],
         "term_months": facts["term_months"],
+        "printed_500_avg_price": check.printed.kwh_500,
+        "calculated_500_avg_price": round(check.calculated.kwh_500, 4),
+        "printed_1000_avg_price": check.printed.kwh_1000,
+        "calculated_1000_avg_price": round(check.calculated.kwh_1000, 4),
+        "printed_2000_avg_price": check.printed.kwh_2000,
+        "calculated_2000_avg_price": round(check.calculated.kwh_2000, 4),
+        "match": "yes" if check.passed else "NO",
     }
-    all_match = True
-    for kwh in USAGE_LEVELS:
-        printed = facts["printed_avg_price_cents"][str(kwh)]
-        calculated = label_average_price_cents(plan, kwh)
-        row[f"printed_{kwh}_avg_price"] = printed
-        row[f"calculated_{kwh}_avg_price"] = round(calculated, 4)
-        if abs(calculated - printed) > PRICE_TOLERANCE_CENTS:
-            all_match = False
-    row["match"] = "yes" if all_match else "NO"
-    return row
 
 
 def check_worked_examples(facts: dict) -> list[tuple[int, float, float, bool]]:
@@ -128,11 +128,10 @@ def check_worked_examples(facts: dict) -> list[tuple[int, float, float, bool]]:
 
     Returns (kwh, printed dollars, calculated dollars, match) for each. These labels assume autopay.
     """
-    plan = plan_from_facts(facts)
-    on_autopay = Shopper(on_autopay=True, pays_by_card=False, claims_credits=False)
+    label = extraction_from_facts(facts)
     results = []
     for example in facts.get("worked_examples", []):
-        calculated = term_bills(plan, [example["kwh"]], on_autopay)[0]
+        calculated = term_bills(label, ONCOR_CURRENT, [example["kwh"]], Shopper())[0]
         ok = abs(calculated - example["bill_dollars"]) <= EXAMPLE_TOLERANCE_DOLLARS
         results.append((example["kwh"], example["bill_dollars"], calculated, ok))
     return results

@@ -8,7 +8,8 @@ Source: the 145 label PDFs in `/Users/sameerhaq/Documents/vua/EFLS` (38 provider
 
 | Check | Result |
 |---|---|
-| Labels whose three printed prices are reproduced by the calculation | **145 of 145** |
+| Labels whose three printed prices are reproduced by the calculation | **144 of 145** |
+| Labels held for human review | **1** (Spark Sure Saver 12, see the decisions below) |
 | Example bills printed on labels ("If you use 300 kWh, you will be billed $44.57") reproduced to the cent | **30 of 30** |
 
 The full table, with your six columns per label, is `analysis/validation.csv`. To rebuild it:
@@ -84,28 +85,26 @@ and they are what the Step 4 evals need to cover.
 One partial exception: the Infuse and Revolution labels print three example bills each (at 300,
 900 and 1,400 or 1,776 kWh). These confirmed that their no-autopay fee is not part of a normal bill.
 
-## Things that need your decision
+## Decisions (owner, 2026-12-02)
 
-None of these block Step 2, but each changes what a shopper is shown.
+1. **A label whose wording and arithmetic disagree goes to human review.** Spark Sure Saver 12
+   (0028) says its $100 credit applies when usage is "greater than 1,000 kWh", which the standard
+   rule stores as 1001. But its printed price at exactly 1,000 kWh (7.8¢) only works if the credit
+   applies at 1,000; following the wording gives 17.76¢. The wording is followed, the price check
+   fails, and the label is stored in a review table instead of the plans table. With 1000 in place
+   of 1001 it matches, which is how the Step 1 table first reached 145 of 145.
+2. **Delivery charges.** The numbers printed on a label are used only to check that label. A
+   shopper's bill uses one current Oncor rate for every plan, except the two with delivery inside
+   their own charges. The labels are a snapshot: 110 print 6.8673¢, Octopus prints 6.97¢ on all
+   five of its labels, and GoodEnergy 24 (0112, dated 23 Sep) prints 6.0295¢.
+3. **Shopper assumptions.** On autopay, and credits that must be claimed are claimed. The UI shows
+   a disclaimer on each plan where these change the numbers.
 
-1. **Spark Sure Saver 12 (0028) says one thing and calculates another.** The sentence says the
-   $100 credit applies when usage is "greater than 1,000 kWh". Under your rule that is stored as
-   1001. But its printed price at exactly 1,000 kWh (7.8¢) only works if the credit applies at
-   1,000; without it the price would be 17.8¢. I stored 1000 so the label matches its own
-   arithmetic. The alternative is to store 1001 and let this label fail validation.
-2. **Which delivery charges to bill a shopper at.** Delivery is passed through from Oncor, so in
-   reality every plan pays the same rate. But labels print a snapshot: 110 print 6.8673¢, Octopus
-   prints 6.97¢ on all five of its labels, and GoodEnergy 24 (0112, dated 23 Sep) prints 6.0295¢.
-   Checking a label needs the label's own numbers. For a shopper's bill I would use one current
-   Oncor rate for every plan except the two with delivery inside their own charges; otherwise
-   GoodEnergy 24 looks about 0.84¢ per kWh cheaper than it will be.
-3. **What to assume about the shopper.** The bill depends on three choices: on autopay or not,
-   paying by card or not, claiming credits or not. `term_bills` takes all three as inputs and has
-   no defaults yet.
-4. **Octopus: the autopay credit and the card fee pull against each other.** The $5 credit needs
-   a credit or debit card on file (a bank account is not accepted at setup), and the label lists a
-   2% credit card fee. It does not say whether the 2% applies to debit cards or to autopay
-   payments. At 1,000 kWh, 2% is about $2.44, so the credit is still worth more.
+Still open, for Step 7: **Octopus's card fee.** The $5 autopay credit needs a credit or debit card
+on file (a bank account is not accepted at setup), and the label lists a 2% credit card fee. It
+does not say whether the 2% applies to debit cards or to autopay payments. The spec says card fees
+are factored in, so the code's default is that the shopper pays by card. Only Octopus is affected:
+about $2.40 a month at 1,000 kWh.
 
 ## What the extraction will have to cope with (for the Step 3 prompt)
 
