@@ -7,9 +7,10 @@ import anthropic
 import httpx
 import pytest
 
-from analysis.validate_labels import extraction_from_facts, load_facts
+from analysis.validate_labels import ONCOR_CURRENT, extraction_from_facts, load_facts
+from calculation import check_prices
 from daily_job.prompt import PROMPT
-from evals.compare import compare_all, concrete, differing_fields, write_report
+from evals.compare import EXPECTED_DIR, compare_all, concrete, differing_fields, write_report
 from evals.read_labels import READERS, OutOfCredit, ReaderError, cost_dollars, read_and_save, read_label, reading_path
 from evals.reader_prompt import READER_PROMPT
 from models import LabelExtraction, UsageCredit
@@ -184,3 +185,16 @@ def test_labels_are_sorted_into_agreed_differing_and_unread(tmp_path):
     assert "All three readers agree on every concrete field: 2" in report
     assert "### 0001 (Example Energy / Example 12)" in report
     assert "9.95" in report
+
+
+# --- the evals as tests of the calculation -----------------------------------------------------
+
+
+def test_the_calculation_reproduces_the_printed_prices_of_every_eval():
+    """Each eval is a label three independent readers agreed on. From its values, the calculation
+    must give the three average prices the label prints."""
+    evals = sorted(EXPECTED_DIR.glob("*.json"))
+    assert len(evals) >= 139
+    for path in evals:
+        check = check_prices(LabelExtraction(**json.loads(path.read_text())), ONCOR_CURRENT)
+        assert check.passed, f"{path.stem}: printed {check.printed}, calculated {check.calculated}"
