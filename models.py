@@ -1,4 +1,4 @@
-"""The pydantic models. PROPOSAL: waiting for the owner's approval before any table is created.
+"""The pydantic models. Approved by the owner on 2026-12-02; ask before changing them.
 
 Three models, as the spec asks:
 
@@ -19,6 +19,9 @@ what Claude is shown):
   A fee "when usage is less than 400" is stored as waived at 400.
 - A line that prints $0.00 or N/A is not a rule: leave it out.
 - Bill numbers start at 1 (the first bill of the term).
+- Every rule beyond the basic charges carries `label_wording`: the label's own words for it, copied
+  exactly. It is the only free text Claude writes. It is shown to people (review, disclaimers) and
+  never used in a calculation.
 """
 
 from datetime import date, datetime
@@ -65,6 +68,7 @@ class UsageCredit(BaseModel):
         description="The credit applies on a bill when usage >= this. '> 999' and '>= 1000' are 1000; '> 1000' is 1001."
     )
     amount_dollars: float = Field(description="Dollars taken off the bill, as a positive number.")
+    label_wording: str = Field(description="The label's own words for this rule, copied exactly.")
 
 
 class MinimumUsageFee(BaseModel):
@@ -72,6 +76,7 @@ class MinimumUsageFee(BaseModel):
         description="The fee is NOT charged when usage >= this. 'less than 400 kWh' is 400; '999 or less' is 1000."
     )
     amount_dollars: float = Field(description="Dollars added to the bill, as a positive number.")
+    label_wording: str = Field(description="The label's own words for this rule, copied exactly.")
 
 
 class OneTimeFee(BaseModel):
@@ -81,12 +86,29 @@ class OneTimeFee(BaseModel):
         description="If the label says a fraction of the fee is in its average prices (1/12), the number of months "
         "(12). null if the label does not include the fee in its average prices."
     )
+    label_wording: str = Field(description="The label's own words for this rule, copied exactly.")
 
 
 class OneTimeCredit(BaseModel):
     amount_dollars: float = Field(description="The whole credit in dollars, as a positive number.")
     bill_number: int = Field(description="The bill it lands on. 'After 6 months' is bill 7.")
     must_be_claimed: bool = Field(description="True when the customer has to ask for it (call, email or send a form).")
+    label_wording: str = Field(description="The label's own words for this rule, copied exactly.")
+
+
+class AutopayCredit(BaseModel):
+    amount_dollars: float = Field(description="Dollars taken off each bill while on autopay, as a positive number.")
+    label_wording: str = Field(description="The label's own words for this rule, copied exactly.")
+
+
+class NoAutopayFee(BaseModel):
+    amount_dollars: float = Field(description="Dollars added to each bill while NOT on autopay, as a positive number.")
+    label_wording: str = Field(description="The label's own words for this rule, copied exactly.")
+
+
+class CardFee(BaseModel):
+    percent: float = Field(description="Fee for paying by card, as a percent of the bill: 2 for 2%.")
+    label_wording: str = Field(description="The label's own words for this rule, copied exactly.")
 
 
 # ---------------------------------------------------------------------------
@@ -98,7 +120,6 @@ class LabelExtraction(BaseModel):
     """Everything read from one Electricity Facts Label. Residential values only."""
 
     term_months: int = Field(description="Contract term in months, as printed on the label.")
-    label_date: date | None = Field(description="The label's date or issue date. null if none is printed.")
     printed_prices: AveragePrices = Field(description="The label's average price per kWh, in cents, at 500/1000/2000.")
 
     base_charge_dollars: float = Field(description="The provider's fixed charge per bill. 0 if the label has none.")
@@ -111,13 +132,13 @@ class LabelExtraction(BaseModel):
     usage_credits: list[UsageCredit] = Field(description="Credits for reaching a usage level. Empty if none.")
     minimum_usage_fee: MinimumUsageFee | None = Field(description="null if none, or if the fee printed is $0.")
 
-    autopay_credit_dollars: float = Field(description="Credit per bill for being on autopay. 0 if none.")
-    no_autopay_fee_dollars: float = Field(description="Fee per bill for NOT being on autopay. 0 if none.")
+    autopay_credit: AutopayCredit | None = Field(description="Credit per bill for being on autopay. null if none.")
+    no_autopay_fee: NoAutopayFee | None = Field(description="Fee per bill for NOT being on autopay. null if none.")
 
     one_time_fees: list[OneTimeFee] = Field(description="Fees charged once in the term. Empty if none.")
     one_time_credits: list[OneTimeCredit] = Field(description="Credits given once in the term. Empty if none.")
 
-    card_fee_percent: float = Field(description="Fee for paying by card, as a percent of the bill (2 for 2%). 0 if none.")
+    card_fee: CardFee | None = Field(description="Fee for paying by card. null if none.")
 
     requires_autopay: bool = Field(description="True when the label says the plan requires autopay.")
     requires_paperless: bool = Field(description="True when the label says the plan requires paperless billing.")

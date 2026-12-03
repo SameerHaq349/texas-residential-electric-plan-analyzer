@@ -78,8 +78,8 @@ def usage_charges(label: LabelExtraction, delivery: DeliveryCharges, kwh: float)
 def autopay_amount(label: LabelExtraction, on_autopay: bool) -> float:
     """Dollars added to a bill for autopay: a credit (negative) when on it, a fee when not."""
     if on_autopay:
-        return -label.autopay_credit_dollars
-    return label.no_autopay_fee_dollars
+        return -label.autopay_credit.amount_dollars if label.autopay_credit else 0.0
+    return label.no_autopay_fee.amount_dollars if label.no_autopay_fee else 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -185,7 +185,7 @@ def term_bills(
             amount = 0.0
         else:
             carried_credit = 0.0
-        if shopper.pays_by_card:
-            amount += amount * label.card_fee_percent / 100
+        if shopper.pays_by_card and label.card_fee:
+            amount += amount * label.card_fee.percent / 100
         bills.append(amount)
     return bills

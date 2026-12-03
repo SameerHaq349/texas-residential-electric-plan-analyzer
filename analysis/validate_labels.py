@@ -13,12 +13,15 @@ from pathlib import Path
 
 from calculation import check_prices, term_bills
 from models import (
+    AutopayCredit,
     AveragePrices,
+    CardFee,
     DeliveryCharges,
     DeliveryTreatment,
     EnergyTier,
     LabelExtraction,
     MinimumUsageFee,
+    NoAutopayFee,
     OneTimeCredit,
     OneTimeFee,
     Shopper,
@@ -50,23 +53,25 @@ def extraction_from_facts(facts: dict) -> LabelExtraction:
     treatment = TREATMENTS[facts["delivery"]["treatment"]]
     printed_delivery = treatment == DeliveryTreatment.PRINTED
 
-    autopay_credit = 0.0
-    no_autopay_fee = 0.0
-    card_fee_percent = 0.0
+    autopay_credit = None
+    no_autopay_fee = None
+    card_fee = None
     min_fee = None
     one_time_fees = []
     one_time_credits = []
     for item in facts["other_items"]:
         kind = item["kind"]
         if kind in ("credit_when_on_autopay", "credit_when_on_autopay_and_paperless"):
-            autopay_credit = item["amount_dollars"]
+            autopay_credit = AutopayCredit(amount_dollars=item["amount_dollars"], label_wording=item["wording"])
         elif kind == "fee_when_not_on_autopay":
-            no_autopay_fee = item["amount_dollars"]
+            no_autopay_fee = NoAutopayFee(amount_dollars=item["amount_dollars"], label_wording=item["wording"])
         elif kind == "card_processing_fee":
-            card_fee_percent = item["percent"]
+            card_fee = CardFee(percent=item["percent"], label_wording=item["wording"])
         elif kind == "minimum_usage_fee":
             min_fee = MinimumUsageFee(
-                waived_at_kwh=item["applies_when_usage_below_kwh"], amount_dollars=item["amount_dollars"]
+                waived_at_kwh=item["applies_when_usage_below_kwh"],
+                amount_dollars=item["amount_dollars"],
+                label_wording=item["wording"],
             )
         elif kind == "one_time_fee":
             one_time_fees.append(
@@ -74,11 +79,17 @@ def extraction_from_facts(facts: dict) -> LabelExtraction:
                     amount_dollars=item["amount_dollars"],
                     bill_number=item["bill_number"],
                     label_spread_months=item.get("printed_prices_spread_it_over_months"),
+                    label_wording=item["wording"],
                 )
             )
         elif kind == "one_time_credit_customer_must_claim":
             one_time_credits.append(
-                OneTimeCredit(amount_dollars=item["amount_dollars"], bill_number=item["bill_number"], must_be_claimed=True)
+                OneTimeCredit(
+                    amount_dollars=item["amount_dollars"],
+                    bill_number=item["bill_number"],
+                    must_be_claimed=True,
+                    label_wording=item["wording"],
+                )
             )
         else:
             raise ValueError(f"{facts['file']}: unknown item kind {kind!r}")
@@ -86,20 +97,22 @@ def extraction_from_facts(facts: dict) -> LabelExtraction:
     printed = facts["printed_avg_price_cents"]
     return LabelExtraction(
         term_months=facts["term_months"],
-        label_date=facts["label_date"],
         printed_prices=AveragePrices(kwh_500=printed["500"], kwh_1000=printed["1000"], kwh_2000=printed["2000"]),
         base_charge_dollars=facts["base_charge_dollars"],
         energy_tiers=[EnergyTier(**tier) for tier in facts["energy_charge_tiers"]],
         delivery_treatment=treatment,
         delivery_fixed_dollars=facts["delivery"]["fixed_dollars"] if printed_delivery else None,
         delivery_per_kwh_cents=facts["delivery"]["per_kwh_cents"] if printed_delivery else None,
-        usage_credits=[UsageCredit(min_kwh=c["min_kwh"], amount_dollars=c["amount_dollars"]) for c in facts["usage_credits"]],
+        usage_credits=[
+            UsageCredit(min_kwh=c["min_kwh"], amount_dollars=c["amount_dollars"], label_wording=c["wording"])
+            for c in facts["usage_credits"]
+        ],
         minimum_usage_fee=min_fee,
-        autopay_credit_dollars=autopay_credit,
-        no_autopay_fee_dollars=no_autopay_fee,
+        autopay_credit=autopay_credit,
+        no_autopay_fee=no_autopay_fee,
         one_time_fees=one_time_fees,
         one_time_credits=one_time_credits,
-        card_fee_percent=card_fee_percent,
+        card_fee=card_fee,
         requires_autopay=any(r.startswith("autopay") for r in facts["requirements"]),
         requires_paperless=any("paperless" in r for r in facts["requirements"]),
     )

@@ -12,12 +12,15 @@ from calculation import (
     usage_credit,
 )
 from models import (
+    AutopayCredit,
     AveragePrices,
+    CardFee,
     DeliveryCharges,
     DeliveryTreatment,
     EnergyTier,
     LabelExtraction,
     MinimumUsageFee,
+    NoAutopayFee,
     OneTimeCredit,
     OneTimeFee,
     Shopper,
@@ -45,7 +48,6 @@ def label(printed, base, tiers, delivery=(4.06, 6.8673), **rules) -> LabelExtrac
         treatment, (fixed, per_kwh) = DeliveryTreatment.PRINTED, delivery
     values = dict(
         term_months=12,
-        label_date=None,
         printed_prices=AveragePrices(kwh_500=printed[0], kwh_1000=printed[1], kwh_2000=printed[2]),
         base_charge_dollars=base,
         energy_tiers=tiers if isinstance(tiers, list) else [EnergyTier(from_kwh=0, to_kwh=None, rate_cents=tiers)],
@@ -54,11 +56,11 @@ def label(printed, base, tiers, delivery=(4.06, 6.8673), **rules) -> LabelExtrac
         delivery_per_kwh_cents=per_kwh,
         usage_credits=[],
         minimum_usage_fee=None,
-        autopay_credit_dollars=0.0,
-        no_autopay_fee_dollars=0.0,
+        autopay_credit=None,
+        no_autopay_fee=None,
         one_time_fees=[],
         one_time_credits=[],
-        card_fee_percent=0.0,
+        card_fee=None,
         requires_autopay=False,
         requires_paperless=False,
     )
@@ -66,8 +68,11 @@ def label(printed, base, tiers, delivery=(4.06, 6.8673), **rules) -> LabelExtrac
     return LabelExtraction(**values)
 
 
+WORDS = "(the wording is not used in any calculation)"
+
+
 def credit(min_kwh, dollars):
-    return UsageCredit(min_kwh=min_kwh, amount_dollars=dollars)
+    return UsageCredit(min_kwh=min_kwh, amount_dollars=dollars, label_wording=WORDS)
 
 
 # --- labels typed from real PDFs ---------------------------------------------------------------
@@ -76,7 +81,9 @@ RELIANT_POWER_ON_7 = label((13.7, 12.8, 12.3), 5.00, 5.0296)  # 0003.pdf
 EXPRESS_FLASH_VALUE_18 = label(  # 0002.pdf: delivery passed through, no numbers printed
     (20.0, 7.1, 13.1), 0, 12.3267, DeliveryTreatment.PASSED_THROUGH_NOT_PRINTED, usage_credits=[credit(1000, 125.00)]
 )
-RHYTHM_DIGITAL_CHOICE_6 = label((10.9, 10.9, 11.0), 0, 4.176, autopay_credit_dollars=5.00)  # 0021.pdf
+RHYTHM_DIGITAL_CHOICE_6 = label(  # 0021.pdf
+    (10.9, 10.9, 11.0), 0, 4.176, autopay_credit=AutopayCredit(amount_dollars=5.00, label_wording=WORDS)
+)
 CONSTELLATION_36 = label(  # 0038.pdf: two credits that add together
     (17.8, 13.9, 14.7), 0, 10.12, usage_credits=[credit(1000, 35.00), credit(2000, 15.00)]
 )
@@ -90,27 +97,34 @@ TRIEAGLE_SIMPLE_SAVINGS_12 = label(  # 0089.pdf: no delivery lines at all
     (15.7, 15.2, 14.9), 4.95, 14.7, DeliveryTreatment.INCLUDED_IN_PLAN_CHARGES
 )
 JUST_ENERGY_BUNDLE_3 = label(  # 0145.pdf: $49.99 once; printed prices include 1/12 of it
-    (10.8, 10.0, 9.6), 0, 2.3, one_time_fees=[OneTimeFee(amount_dollars=49.99, bill_number=1, label_spread_months=12)]
+    (10.8, 10.0, 9.6), 0, 2.3, one_time_fees=[OneTimeFee(amount_dollars=49.99, bill_number=1, label_spread_months=12, label_wording=WORDS)]
 )
 JUST_ENERGY_SMART_CHOICE_12 = label(  # 0127.pdf
     (23.2, 10.3, 16.3),
     0,
     15.5,
     usage_credits=[credit(1000, 125.00)],
-    minimum_usage_fee=MinimumUsageFee(waived_at_kwh=400, amount_dollars=4.99),
+    minimum_usage_fee=MinimumUsageFee(waived_at_kwh=400, amount_dollars=4.99, label_wording=WORDS),
 )
 SMARTGREEN_9 = label(  # 0032.pdf: two $100 credits the shopper has to claim
     (14.0, 13.1, 12.6),
     4.95,
     5.30,
     one_time_credits=[
-        OneTimeCredit(amount_dollars=100.00, bill_number=1, must_be_claimed=True),
-        OneTimeCredit(amount_dollars=100.00, bill_number=7, must_be_claimed=True),
+        OneTimeCredit(amount_dollars=100.00, bill_number=1, must_be_claimed=True, label_wording=WORDS),
+        OneTimeCredit(amount_dollars=100.00, bill_number=7, must_be_claimed=True, label_wording=WORDS),
     ],
 )
-INFUSE_ESSENTIAL_36 = label((14.1, 13.4, 13.1), 2.00, 5.971, no_autopay_fee_dollars=5.00)  # 0069.pdf
+INFUSE_ESSENTIAL_36 = label(  # 0069.pdf
+    (14.1, 13.4, 13.1), 2.00, 5.971, no_autopay_fee=NoAutopayFee(amount_dollars=5.00, label_wording=WORDS)
+)
 OCTOPUS_SIMPLE_12 = label(  # 0091.pdf: prints 6.97 cents for delivery where other labels print 6.8673
-    (12.1, 12.2, 12.2), 0.00, 5.3117, (4.06, 6.97), autopay_credit_dollars=5.00, card_fee_percent=2.0
+    (12.1, 12.2, 12.2),
+    0.00,
+    5.3117,
+    (4.06, 6.97),
+    autopay_credit=AutopayCredit(amount_dollars=5.00, label_wording=WORDS),
+    card_fee=CardFee(percent=2.0, label_wording=WORDS),
 )
 GOODENERGY_24 = label((15.6, 14.7, 14.3), 4.95, 7.8, (4.06, 6.0295))  # 0112.pdf: prints an older delivery rate
 SPARK_SURE_SAVER_12 = label(  # 0028.pdf: "greater than 1,000 kWh" is stored as 1001
