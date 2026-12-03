@@ -144,3 +144,7 @@ Dated notes from the owner. The text above is never edited; where a note differs
 - A label whose wording and arithmetic disagree is not settled by code. Example: Spark Sure Saver 12 says its credit applies when usage is "greater than 1,000 kWh" (stored as 1001 under the standard rule), but its printed price at 1,000 kWh includes the credit. Cases like this are stored in a table for a person to review.
 - Delivery charges: the numbers printed on a label are used only to check that label. A shopper's bill uses one current Oncor rate for every plan.
 - Shopper assumptions: on autopay, and credits that must be claimed are claimed. The UI shows a disclaimer on each plan where these assumptions change the numbers.
+- The pydantic models in `models.py` are approved. Every rule beyond the basic charges keeps the label's own wording (`label_wording`). In the Step 4 evals, three agents must agree exactly on every other field, and a fourth agent judges whether the wordings mean the same thing.
+- Cancellation fee and renewable percentage come from the Power to Choose file, not the label. The label link is sent to the UI so shoppers can read those details on the label itself.
+- The label's date is not stored or shown. The daily job keeps plans current, and a date would only confuse shoppers.
+- Only the English listings in the Power to Choose file are used. Spanish listings are filtered out.
