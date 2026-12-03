@@ -9,8 +9,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Where the spec leaves a choice open, state the choice you would make and let the owner decide.
 
 ## Hard rules
-- **Never look at the `test` branch.** Not its code, models, prompt, notes or eval files. This
-  build starts fresh on purpose. What labels contain is worked out from the labels themselves.
+- **The `test` branch is the old build, not the guide.** This build starts fresh on purpose and
+  follows the spec. The owner allows a look at the old build when it helps with a specific
+  problem (2026-12-03). Report what it did as an option; never copy it in as the starting point.
 - Work one step of the spec at a time (Steps 1 to 8, in order). At the end of each step: tests
   pass, explain what was built and why in plain words, then stop for review.
 - Commit only when told to.
@@ -28,7 +29,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   (Postgres), `run_daily.py` (runs it all).
 - `evals/`: `pdfs/` (the 145 labels), `read_labels.py` + `reader_prompt.py` (three readers fill in
   the model), `readings/` (their answers), `compare.py` (compares them), `expected/` (the evals:
-  labels all three agree on), `report.md` (where they differ).
+  labels all three agree on, or the owner settled), `settled.json` (the owner's answers where the
+  readers differed), `report.md` (where they differ).
 - `analysis/label_facts/`: one JSON per label, typed in by hand from the label.
 - `analysis/efl-findings.md`: what the labels contain, and the decisions still open.
 - `analysis/validation.csv`: printed vs calculated price for every label.
@@ -55,6 +57,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   unhandled rule). Free text is not graded, so there is no fourth agent. The agents are for
   building the evals only (Step 4); the daily job reads each label once.
 - Label delivery numbers are for checking the label only; bills use one current Oncor rate.
+- A credit that must be claimed is taken as claimed as soon as the label allows; its bill number
+  is the earliest bill it can land on.
 - Shopper defaults: on autopay, credits claimed. Disclaimers in the UI where that changes a plan.
 - English listings only. No label date. Cancellation fee and renewable % come from the export.
 - Label downloads send the client name `Mozilla/5.0 (texas-residential-electric-plan-analyzer)`.
@@ -83,7 +87,7 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   through extraction and the price check. 144 of today's 145 labels download. Under review with
   the owner (see the open items above).
 - Step 4 (evals): all 145 labels read by three readers (Fable 5.2, Opus 5.5, Sonnet 5.5) for $13.55.
-  139 labels agree on every concrete field and are evals in `evals/expected/`; the calculation
-  reproduces the printed prices of all 139. No reader differs from another, or from the Step 1
-  values, on any number. 6 labels differ only on the flag and wait for the owner to settle
-  (`evals/report.md`).
+  139 labels agree on every concrete field; the owner settled the other 6 (`evals/settled.json`).
+  All 145 are evals in `evals/expected/`. The calculation reproduces the printed prices of 144;
+  Spark Sure Saver 12 is the known exception. No reader differs from another, or from the Step 1
+  values, on any number. Waiting for the owner: the Octopus autopay rule (two new fields proposed).
