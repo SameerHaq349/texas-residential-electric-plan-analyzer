@@ -132,3 +132,15 @@ Step 8 - build out the UI to display information in an excel grid format that is
 React UI
 
 FastAPI python api
+
+---
+
+# Decisions made after the spec was written
+
+Dated notes from the owner. The text above is never edited; where a note differs from it, the note wins.
+
+**2026-12-02**
+
+- A label whose wording and arithmetic disagree is not settled by code. Example: Spark Sure Saver 12 says its credit applies when usage is "greater than 1,000 kWh" (stored as 1001 under the standard rule), but its printed price at 1,000 kWh includes the credit. Cases like this are stored in a table for a person to review.
+- Delivery charges: the numbers printed on a label are used only to check that label. A shopper's bill uses one current Oncor rate for every plan.
+- Shopper assumptions: on autopay, and credits that must be claimed are claimed. The UI shows a disclaimer on each plan where these assumptions change the numbers.
