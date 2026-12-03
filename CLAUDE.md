@@ -26,6 +26,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - `daily_job/`: `ptc.py` (export + filter), `download.py` (labels), `prompt.py` + `extract.py`
   (Claude), `validate.py` (flags; structure checks; label prices against export prices), `store.py`
   (Postgres), `run_daily.py` (runs it all).
+- `evals/`: `pdfs/` (the 145 labels), `read_labels.py` + `reader_prompt.py` (three readers fill in
+  the model), `readings/` (their answers), `compare.py` (compares them), `expected/` (the evals:
+  labels all three agree on), `report.md` (where they differ).
 - `analysis/label_facts/`: one JSON per label, typed in by hand from the label.
 - `analysis/efl-findings.md`: what the labels contain, and the decisions still open.
 - `analysis/validation.csv`: printed vs calculated price for every label.
@@ -35,6 +38,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Rebuild the printed-vs-calculated table: `uv run python -m analysis.validate_labels`
 - Run the daily job: `uv run python -m daily_job.run_daily` (calls the Anthropic API for every label and
   replaces the rows in Postgres; do not run it without the owner's say)
+- Build the evals: `uv run python -m evals.read_labels` (calls the API, costs money; only asks for
+  answers not already saved), then `uv run python -m evals.compare` (free; writes the evals and report)
 - One-time browser install for label downloads: `uv run playwright install chromium`
 
 ## Decisions so far (full text at the bottom of `docs/SPEC.md`)
