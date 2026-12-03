@@ -20,7 +20,17 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 
 ## Where things are
 - Label PDFs for Step 1: `/Users/sameerhaq/Documents/vua/EFLS` (outside the repo).
-- `analysis/`: Step 1 working files (what each label says, printed vs calculated prices).
+- `calculation.py`: all the bill math. Its classes are Step 1 placeholders until Step 2's models.
+- `analysis/label_facts/`: one JSON per label, typed in by hand from the label.
+- `analysis/efl-findings.md`: what the labels contain, and the decisions still open.
+- `analysis/validation.csv`: printed vs calculated price for every label.
+
+## Commands
+- Tests: `uv run pytest`
+- Rebuild the printed-vs-calculated table: `uv run python -m analysis.validate_labels`
 
 ## Progress
-- Step 1 (analyze the labels, write the calculation logic): in progress.
+- Step 1 (analyze the labels, write the calculation logic): done, waiting for the owner's review.
+  145 of 145 labels match their printed prices.
+- Step 2 (pydantic models, then Postgres schema): not started. Starts with a proposal for the
+  owner to approve.
