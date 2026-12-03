@@ -59,6 +59,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Label delivery numbers are for checking the label only; bills use one current Oncor rate.
 - A credit that must be claimed is taken as claimed as soon as the label allows; its bill number
   is the earliest bill it can land on.
+- An autopay credit records two conditions (`card_required`, `first_bill_without_autopay`); the bill
+  calculation applies them. Added for Octopus.
 - Shopper defaults: on autopay, credits claimed. Disclaimers in the UI where that changes a plan.
 - English listings only. No label date. Cancellation fee and renewable % come from the export.
 - Label downloads send the client name `Mozilla/5.0 (texas-residential-electric-plan-analyzer)`.
@@ -68,9 +70,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 
 ## Open, waiting for the owner
 - Check each rule's `label_wording` against the PDF's text? Decide after Step 5. (Not built.)
-- Remembering a person's review decision. The review table is replaced daily, so Octopus Octo
-  Simple 14 (English listing, Spanish label), Spark Sure Saver 12 and any label whose prices differ
-  from the export's would be flagged again every day. Needs a design.
+- Remembering a person's review decision. The review table is replaced daily, so Spark Sure
+  Saver 12 and any label whose prices differ from the export's would be flagged again every day.
+  Needs a design.
 
 ## For later steps
 - Step 7: the Smart Meter Texas file is a CSV of billing periods, not calendar months. The draft
@@ -87,7 +89,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   through extraction and the price check. 144 of today's 145 labels download. Under review with
   the owner (see the open items above).
 - Step 4 (evals): all 145 labels read by three readers (Fable 5.2, Opus 5.5, Sonnet 5.5) for $13.55.
-  139 labels agree on every concrete field; the owner settled the other 6 (`evals/settled.json`).
-  All 145 are evals in `evals/expected/`. The calculation reproduces the printed prices of 144;
-  Spark Sure Saver 12 is the known exception. No reader differs from another, or from the Step 1
-  values, on any number. Waiting for the owner: the Octopus autopay rule (two new fields proposed).
+  The Octopus autopay rule got two fields on the autopay credit; the 15 labels with an autopay
+  credit were read again ($2.04) and all readers agree on them. 140 labels agree on every concrete
+  field; the owner settled the other 5 (`evals/settled.json`). All 145 are evals in
+  `evals/expected/`, none flagged. The calculation reproduces the printed prices of 144; Spark Sure
+  Saver 12 is the known exception. No reader differs from another, or from the Step 1 values, on
+  any number.

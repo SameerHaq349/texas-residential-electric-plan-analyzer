@@ -101,11 +101,13 @@ One partial exception: the Infuse and Revolution labels print three example bill
 3. **Shopper assumptions.** On autopay, and credits that must be claimed are claimed. The UI shows
    a disclaimer on each plan where these change the numbers.
 
-Still open, for Step 7: **Octopus's card fee.** The $5 autopay credit needs a credit or debit card
-on file (a bank account is not accepted at setup), and the label lists a 2% credit card fee. It
-does not say whether the 2% applies to debit cards or to autopay payments. The spec says card fees
-are factored in, so the code's default is that the shopper pays by card. Only Octopus is affected:
-about $2.40 a month at 1,000 kWh.
+**Octopus's autopay credit and card fee** (handled in the model, 2026-12-03). Every new account
+gets the $5 credit on the first bill. From the second bill it needs a credit or debit card
+registered for autopay (a bank account is not accepted at setup), and the label lists a 2% credit
+card fee. The autopay credit carries two yes/no values for this (`card_required`,
+`first_bill_without_autopay`) and the bill calculation applies them. For the default shopper (on
+autopay, by card) every bill has $5 off and the 2% fee: about $2.40 a month at 1,000 kWh. The fee
+is more than the credit on a bill over $250; whether to price the cheaper choice is for Step 7.
 
 ## What the extraction will have to cope with (for the Step 3 prompt)
 
