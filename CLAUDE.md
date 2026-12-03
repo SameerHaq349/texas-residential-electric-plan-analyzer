@@ -82,3 +82,6 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Step 3 (extraction pipeline): built and tested with the API faked; one real label has gone
   through extraction and the price check. 144 of today's 145 labels download. Under review with
   the owner (see the open items above).
+- Step 4 (evals): tooling built and tested. The reader run stopped part-way on 2026-12-03 because
+  the API account ran out of credit: 68 of 145 labels are read by all three readers (63 agree, 5
+  differ only on the flag). Run `evals.read_labels` again after credit is added; it resumes.

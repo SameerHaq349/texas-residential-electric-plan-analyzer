@@ -3,12 +3,14 @@
 import json
 from types import SimpleNamespace
 
+import anthropic
+import httpx
 import pytest
 
 from analysis.validate_labels import extraction_from_facts, load_facts
 from daily_job.prompt import PROMPT
 from evals.compare import compare_all, concrete, differing_fields, write_report
-from evals.read_labels import READERS, ReaderError, cost_dollars, read_and_save, read_label, reading_path
+from evals.read_labels import READERS, OutOfCredit, ReaderError, cost_dollars, read_and_save, read_label, reading_path
 from evals.reader_prompt import READER_PROMPT
 from models import LabelExtraction, UsageCredit
 
@@ -69,6 +71,19 @@ def test_a_reader_with_no_complete_answer_is_an_error():
             read_label(FakeClient(response), READERS[0], b"%PDF", "ONCOR")
     with pytest.raises(ReaderError):
         read_label(FakeClient(ValueError("not the model")), READERS[0], b"%PDF", "ONCOR")
+
+
+def bad_request(message: str) -> anthropic.BadRequestError:
+    request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+    return anthropic.BadRequestError(message, response=httpx.Response(400, request=request), body=None)
+
+
+def test_running_out_of_credit_stops_the_run_but_another_bad_request_fails_one_label():
+    out_of_credit = bad_request("Your credit balance is too low to access the Anthropic API.")
+    with pytest.raises(OutOfCredit):
+        read_label(FakeClient(out_of_credit), READERS[0], b"%PDF", "ONCOR")
+    with pytest.raises(ReaderError):
+        read_label(FakeClient(bad_request("The PDF could not be processed.")), READERS[0], b"%PDF", "ONCOR")
 
 
 def test_cost_is_worked_out_from_the_token_counts():

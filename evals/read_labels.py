@@ -50,6 +50,10 @@ class ReaderError(Exception):
     """A reader gave no usable answer for a label. The message says why."""
 
 
+class OutOfCredit(Exception):
+    """The API account has no credit left. No request will work, so the whole run stops."""
+
+
 def read_label(client: anthropic.Anthropic, model: str, pdf: bytes, utility: str) -> tuple[LabelExtraction, dict]:
     """One reader's answer for one label, and the token counts of the request."""
     try:
@@ -78,6 +82,10 @@ def read_label(client: anthropic.Anthropic, model: str, pdf: bytes, utility: str
         )
     except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
         raise  # the API key is wrong: nothing will work, so the whole run stops
+    except anthropic.BadRequestError as error:
+        if "credit balance" in str(error).lower():
+            raise OutOfCredit("the API account's credit balance is too low") from error
+        raise ReaderError(f"the API request failed: {error}") from error
     except anthropic.APIError as error:
         raise ReaderError(f"the API request failed: {error}") from error
     except (ValidationError, ValueError) as error:
@@ -143,8 +151,12 @@ def main() -> None:
     client = anthropic.Anthropic(max_retries=5)
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         jobs = [pool.submit(read_and_save, client, model, label, PDFS_DIR, READINGS_DIR) for model, label in todo]
-        for number, job in enumerate(jobs, start=1):
-            print(f"[{number}/{len(jobs)}] {job.result()}", flush=True)
+        try:
+            for number, job in enumerate(jobs, start=1):
+                print(f"[{number}/{len(jobs)}] {job.result()}", flush=True)
+        except OutOfCredit as error:
+            pool.shutdown(cancel_futures=True)
+            print(f"STOPPED: {error}. Answers saved so far are kept; run again after adding credit.")
 
     print(f"Cost of every answer saved so far: ${spent_dollars():.2f}")
 
