@@ -52,7 +52,7 @@ def download_with_browser(url: str, browser: Browser) -> bytes:
         pdf_responses = []
         downloads = []
         page.on("response", lambda r: pdf_responses.append(r) if "pdf" in r.headers.get("content-type", "") else None)
-        page.on("download", downloads.append)
+        page.on("download", lambda download: downloads.append(download))
 
         main_response = None
         try:
