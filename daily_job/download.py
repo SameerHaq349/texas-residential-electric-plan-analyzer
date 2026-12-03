@@ -21,6 +21,7 @@ from playwright.sync_api import Error as BrowserError
 
 DIRECT_TIMEOUT_SECONDS = 30
 BROWSER_TIMEOUT_MS = 45_000
+QUIET_TIMEOUT_MS = 15_000
 
 
 class DownloadError(Exception):
@@ -56,12 +57,18 @@ def download_with_browser(url: str, browser: Browser) -> bytes:
 
         main_response = None
         try:
-            main_response = page.goto(url, wait_until="networkidle", timeout=BROWSER_TIMEOUT_MS)
+            main_response = page.goto(url, wait_until="load", timeout=BROWSER_TIMEOUT_MS)
         except BrowserError as error:
             if "Download is starting" not in str(error):
                 raise DownloadError(f"the page did not load: {str(error).splitlines()[0]}") from error
             if not downloads:
                 downloads.append(page.wait_for_event("download", timeout=BROWSER_TIMEOUT_MS))
+        else:
+            # Give the page time to fetch the PDF. Some pages never go quiet; use what has arrived.
+            try:
+                page.wait_for_load_state("networkidle", timeout=QUIET_TIMEOUT_MS)
+            except BrowserError:
+                pass
 
         # 1. A PDF the page loaded in the background.
         for response in pdf_responses:
