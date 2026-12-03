@@ -81,22 +81,45 @@ above a level is two tiers: "The Energy Charge is only applicable to usage above
 14¢ rate is 0 to 1000 at 0 cents, then 1000 upward at 14.
 
 Delivery charges are what the utility (for example Oncor Electric Delivery) charges to bring \
-the power to the home: a fixed amount per bill and a rate per kWh. Labels treat them in one of \
-three ways, and delivery_treatment records which:
+the power to the home: a fixed amount per bill and a rate per kWh. Labels call them TDU charges, \
+TDSP charges, delivery charges, or transmission and distribution charges. Read what the label says \
+about them where it lists its charges, and in the footnotes and paragraphs under the price table, \
+and work out which of three treatments the label uses. Providers word this differently, so decide \
+from what the label means; the quotes below are examples from real labels, not a list to match \
+word for word. delivery_treatment records the answer:
 - "printed": the label prints both numbers, for example "Oncor Electric Delivery Charges: $4.06 \
 per billing cycle and 6.8673¢ per kWh". Put them in delivery_fixed_dollars and \
 delivery_per_kwh_cents. The per-kWh rate is sometimes printed in dollars ("$0.068673 per kWh"): convert it.
-- "passed_through_not_printed": the label says the charges are passed through to the customer \
-without mark-up but gives no numbers ("TDU charges passed through as billed"). Leave both fields null.
-- "included_in_plan_charges": delivery is already inside the plan's own charges. Either the label \
-says so ("All delivery charges from your TDU are bundled into your Monthly Base Charge and per kWh \
-rate"; such labels may print delivery lines of $0.00), or its pricing lists only the provider's \
-base charge and energy charge, with no delivery lines and no statement that delivery charges are \
-added or passed through ("Base Charge: Per Month ($) $4.95. Energy Charge: Per kWh (¢) All kWh \
-14.7000¢" and nothing else). Leave both fields null.
+- "passed_through_not_printed": the label says the customer pays the utility's delivery charges on \
+top of the plan's own charges, but prints no numbers for them. Where the numbers would be, there \
+is a phrase, a placeholder such as "**" or "$--", or a link to a web page with the current \
+charges. Wordings that mean this:
+  - "Monthly TDU Delivery Charges ($): ** TDU charges passed through as billed", with the note \
+"TDU Delivery Charges Per Month and TDU Delivery Charges Per kWh will be passed through to \
+customer as billed from the Transmission and Distribution Utility (TDU)."
+  - "The price you pay each month consists of the Base Charge, Energy Charge and TDSP \
+Pass-Through Charges in effect for your monthly billing cycle", with "Transmission and \
+Distribution Service Provider (TDSP) Delivery Charges will be passed through to the customer as \
+billed from TDSP without mark-up."
+  - "Your monthly electric bill is a combination of the Energy Charge, Base Charge (if \
+applicable), and current transmission and delivery charges of your utility territory", with the \
+delivery lines printed as "$--".
+  - The parts of the price given in a sentence: "(i) a Fixed Energy Charge of 5.62¢ per kWh, (ii) \
+the applicable Transmission and Distribution Service Provider ("TDU") tariff as established by \
+the Public Utility Commission of Texas".
+  Leave both fields null. The program adds the utility's current charges.
+- "included_in_plan_charges": nothing is added for delivery, and the bill is the plan's own \
+charges alone. Two kinds of label get this value, and both leave the two fields null:
+  - The label says delivery is bundled: "All delivery charges from your Transmission and \
+Distribution Service Provider ("TDU") are bundled into your Monthly Base Charge and per kWh \
+rate". Such labels may print delivery lines of $0.00.
+  - The label never mentions delivery charges where it lists its charges. Its pricing is only the \
+provider's base charge and energy charge ("Base Charge: Per Month ($) $4.95. Energy Charge: Per \
+kWh (¢) All kWh 14.7000¢" and nothing else): no delivery lines, and no statement that delivery \
+charges are added or passed through. Do not add a charge the label does not state.
 Nearly every label has a general sentence that the price may change "to reflect actual changes in \
-TDU charges". On its own that sentence does not mean delivery is passed through: a label that \
-passes delivery through says so where it lists the charges.
+TDU charges". That sentence only says the total moves when the utility's charges move. It says \
+nothing about which treatment the label uses, so do not decide from it.
 
 usage_credits. A credit given on every bill where usage reaches a level ("$125 credit when usage \
 is >= 1,000 kWh in a billing cycle", "Monthly Bill Credit: $125.00 Per billing cycle > 999 kWh"). \
