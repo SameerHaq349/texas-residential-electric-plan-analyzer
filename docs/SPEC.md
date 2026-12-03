@@ -1,0 +1,134 @@
+# Spec
+
+This is the project owner's instructions, word for word and unedited (typos included). It is the
+primary guide for this project. Do not reword it. If a decision changes, add a dated note at the
+bottom instead of editing the text.
+
+---
+
+Note: I want you to plan on the best way to do this and I want you to work incrementally or in chunks that make sense
+
+Goal: Build texas-residential-electricity-plan-analyzer, a web app designed to help Texas residential shoppers choose the electricity plan that’s best for them.
+
+How do we define “best”? Before we define best, lets start with what “for them” means.
+
+Every shopper has their own unique context. The input values that we will accept from shoppers to ensure that we tailor our analysis to them will be:
+Smart meter texas “Monthly Billing Information” Report over a 12 month period
+Address
+
+This way, we can filter by the plans they are eligible for and calculate the total cost across the entire term as well as the specific cost for each month in the term along with a monthly average. One thing to note is for the first version of texas-residential-electricity-plan-analyzer, we will only be analyzing the following plans
+The utility is Oncor
+Fixed rate
+Non time of use
+Non pre paid
+
+The purpose of this is to make the development of a base application simpler. Once the base application is developed and robustly tested, making additions to handle a more exhaustive variety of plans will be easier. 
+
+“Best” simply means the cheapest plans. Given that plans vary in length, it’s difficult to find a singular best plan, so for version 1, the UI will simply show all plans, their relevant information, and calculated values in an Excel type of view, where each row is a plan, and each column is a key piece of information. Once the backend has been properly designed and tested, the UI can be revisited to determine if there’s a more user-friendly approach to displaying our tool’s analysis. 
+
+A 3 month plan will always be cheaper than a 12 month plan in total cost. The average of a 3 month plan might be more than a 12 month plan if the 3 month plan falls within high usage months. This is why we can’t rank by a singular metric, and it’s better to just display all the tailored information, and to let the user sift through it themselves by being able to filter and sort various fields. 
+
+_________
+
+Now that we’ve given that context and identified our end goal concretely, the next question to ask is how are we going to calculate the total cost across an entire plan’s term as well as the cost for each month in the term given usage data. 
+
+What we need to do is sift through a bunch of Electricity Facts Labels (EFL), understand how the monthly bill is determined based on the information in the EFL, and come up with a calculation that is applicable to all the EFL’s given the variation in how each EFL calculates the bill. 
+
+How are we going to validate and ensure that the calculation logic we’ve come up with is correct?
+
+Most, if not every EFL, has a table showcasing the average price per killowat hour for 3 levels of usage, 500 kwh, 1000 kwh, and 2000 kwh
+
+What we will do is for each EFL, record
+Printed-500-avg-price
+Calculated-500-avg-price
+Printed-1000-avg-price
+Calculated-1000-avg-price
+Printed-2000-avg-price
+Calculated-2000-avg-price
+
+The printed value will be extracted from the EFL and the calculated value will obviously be calculated. Then, they will both be compared. If all calculations are matching their printed counter parts, we know that the calculation logic is accurate/complete. 
+
+The reason why it is important for us to define the calculation logic before anything else is because the calculation logic, once defined, will tell us exactly which values are mandatory to be extracted from the EFL’s and stored somewhere so they can be pulled later. 
+
+Now is a good time to take a step back and define the whole flow. This entire tool can be broken down into 4 main components
+
+UI to accept user inputs, call calculation API, and display calculation results
+API to accept the usage data, calculate price information for each plan, and return back to UI
+Daily job that extracts data from EFL’s, stores them in Postgres
+Postgres database that holds raw plan information for the calculation API to select from so it can then calculate for each plan given the usage data it just received
+
+
+We’ll start with the daily job since everything else is dependent
+
+The public data source that we will use to pull plans is the CSV Export that one can get from the Power to Choose website. This is an export of all available electricity plans in Texas. It isn’t 100% confirmed to be exhaustive, but it is consistently being updated by retail electricity providers and has close to 2,000 plans, so it’s a solid starting point for a project like this
+
+
+
+Each row in this CSV is a plan and the columns are information such as 
+
+Utility
+Retail electricity provider
+Plan name
+Term length
+Avg Price per kwh at 500 kwh
+Avg Price per kwh at 1000 kwh
+Avg Price per kwh at 2000 kwh
+EFL link
+Etc
+
+The point is that electricity plans in Texas are constantly being created, removed, and changed, so it’s important that we have a daily job to pull from this list, so the information that we store on Texas plans is up to date
+
+The way it’ll work is that we’ll store the power to choose export link https://www.powertochoose.org/en-us/Plan/ExportToCsv somewhere. This isn’t necessarily sensitive information since it is a publicly accessible link that just downloads a csv file, so we can either hardcode this or store it in environment variables.
+
+When the job starts, it’ll
+Download the csv
+Apply necessary filters and only pull the rows we want (not time of use, Oncor only, not prepaid)
+Then basically download all the EFL’s
+Some will be direct downloads from the link (most will)
+Some will require a headless browser to click a link 
+
+
+Run each EFL through the Anthropic API using a prompt that 
+Describes EFL’s, the nuance in them, any provider specific structure or verbiage to be aware of
+A pydantic model to store information to
+Standardized instructions for each vlaue it extracts (this value should always be extracted and stored in terms of cents, this should always be in dollars, this value will always be handled like “greater than or equal to”, so if we just see greater than 1000, then lets store 1001, things of that nature). Obviosuly, whatever we agree on here, the calculation logic then also needs to make sure that it calculates in these terms (it expects x value in cents, y value in dollars, its going to do a <= check on z value regardless)
+Any other infromation, the point is that its supposed to basically just extract all the necessary attributes and information from an efl and map it properly a pydantic model
+Once we have the extraction of information into the pydantic model, we will then perform a validation to ensure that the values were extracted correctly. This will be the same validation we perform to ensure our calculation logic works correctly where we take the printed labels, calculate, and then compare the calculated price with printed price.
+Once validaiton is complete, if successful, we will convert the pydantic model into an insert statement into postgres and insert into postgres
+
+
+This is where I want to take a step back. Before we do anything else, it’s important that we define our postgres database schema and pydantic model structure. The pydantic model structure is what the daily job will extract values from the EFL into. The pydantic model will be converted to an insert statement into postgres. The calculation logic is going to pull from the postgres db and then re construct it into the same pydantic model for calculations to be performed. We will also need a final pydantic model that has the base postgres information as well as fields for the relevant calculated values and any other information we may want to ultimately send structured response payloads for each plan back to the UI. 
+
+Long story short, we need to define the postgres and pydantic model.
+
+The postgres schema can use jsonb data type for its fields. It makes more sense to agree on a pydantic model first and then come up with the postgres schema. 
+
+One thing to point out as well is that we are going to also need solid evals for the extraction part of our flow. This will simply be a set of pairs
+PDF’s
+Expected pydantic model, or expected values in pydantic model structure
+
+
+That completes everything there is to be said about the daily job
+
+
+Now we can move on to the calculation API
+
+The calculation API will take in usage data and pull the plans and calculate based on usage data. Any other one time things such as a credit that needs to be claimed at a certain month or a one time initial fee or a no autopay penalty or an autopay crdit or credi tcard transaction fee should also be factored in
+
+For all of these other nuances, we should just calculate how much the inidvidual will actually pay, but then also in the I show disclaimers such as (one time initial fee) or (credit needs to be claimed at month 6) or (autopay credit is 5 dollars per billing cycle, alsready factored into calculation, etc)
+
+And then we just return it to teh UI
+
+Step 1 - analyze EFL’s and develop calculation logic python code
+Step 2 - based on the calculation logic, build out the pydantic models and postgres schema and postgres db
+Step 3 - build out the extraction pipeline
+Step 4 - build out the evals for the extraction pipeline ( I think the way we’ll do this is that we’ll have multiple separate agents all look at the same pdf, and come up with the pydantic, if like all three, lets say, come up with the same values for every pydantic field, then we can use the pdf and pydantic pair as our eval for the actual extractin pipeline, we can also use this same method to generate the validations/test for the calculation logic and run that to)
+Step 5 - run the extraction pipeline against our evals and run/test the calculation logic. 
+Step 6 - once the extraction pipeline has passed all the evals, and calculation lgoic has passed all its tests then lets run and test the full extraction pipeline including the last step where we validate the calculation before inserting into postgres
+Step 7 - at this point, teh entire extraction pipeline will have been completed, we just need to package the calculation logic into an api then that can be called by the ui and basically will take in the usage data as input along with the start date and address, query teh db for the plans, map it to pydantic, do the calculations for each plan, then map that info to a new pydantic model ready to be sent to the ui and then sent to ui
+Step 8 - build out the UI to display information in an excel grid format that is sortable, filterable, and also has disclaimers about any nuances such as autopay credit, one time fee at beginning, certain credits being claimable, etc
+
+
+React UI
+
+FastAPI python api
