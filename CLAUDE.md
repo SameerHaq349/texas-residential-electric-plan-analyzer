@@ -41,11 +41,22 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Label delivery numbers are for checking the label only; bills use one current Oncor rate.
 - Shopper defaults: on autopay, credits claimed. Disclaimers in the UI where that changes a plan.
 - English listings only. No label date. Cancellation fee and renewable % come from the export.
+- Label downloads send the client name `Mozilla/5.0 (texas-residential-electric-plan-analyzer)`.
+- Green Mountain is excluded: its label links do not work.
+- Oncor's current rate is the delivery pair on the most labels, and it needs 80% of them.
+- The utility whose section of a label is read comes from the plan's export row, never hard-coded.
 
 ## Open, waiting for the owner
-- Label links the site refuses (HTTP 401/403): today the job records a download failure for review
-  and does not retry. About 24 of 150 plans are affected. Until the owner decides otherwise, do not
-  change how the job identifies itself to get past a refusal.
+- Compare each label's printed prices with the export's prices? (Not built.)
+- Check each rule's `label_wording` against the PDF's text? (Not built.)
+- A field on `LabelExtraction` for rules that fit no other field? (Not added; it changes the models.)
+- Octopus Octo Simple 14: its English listing links to a Spanish label, which the download rejects.
+
+## For later steps
+- Step 7: the Smart Meter Texas file is a CSV of billing periods, not calendar months. The draft
+  `MonthlyCost` model assumes calendar months and has to change. The address decides the utility.
+- Step 8: the UI needs a disclaimer that Green Mountain plans are not included because their label
+  links do not work (`EXCLUDED_PROVIDERS` in `daily_job/ptc.py`).
 
 ## Progress
 - Step 1 (analyze the labels, write the calculation logic): done. 144 of 145 labels match their
@@ -54,4 +65,5 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   and tested. The tables are not yet created in the real `plan_analyzer` database: it still holds
   tables from the earlier build, and dropping them needs the owner's OK.
 - Step 3 (extraction pipeline): built and tested with the API faked; one real label has gone
-  through extraction and the price check. Waiting for the owner's review.
+  through extraction and the price check. 144 of today's 145 labels download. Under review with
+  the owner (see the open items above).

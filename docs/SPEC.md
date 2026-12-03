@@ -148,3 +148,13 @@ Dated notes from the owner. The text above is never edited; where a note differs
 - Cancellation fee and renewable percentage come from the Power to Choose file, not the label. The label link is sent to the UI so shoppers can read those details on the label itself.
 - The label's date is not stored or shown. The daily job keeps plans current, and a date would only confuse shoppers.
 - Only the English listings in the Power to Choose file are used. Spanish listings are filtered out.
+
+**2026-12-03**
+
+- Label downloads name this project as the client, the way the earlier build did: `Mozilla/5.0 (texas-residential-electric-plan-analyzer)`. Several provider sites refuse the default Python client name.
+- Green Mountain is left out altogether, because its label links do not work. The UI carries a disclaimer saying its plans are not included for that reason.
+- Oncor's current delivery charges are the pair of numbers printed on the most labels that day, and that pair must be on at least 80% of the labels that print delivery numbers.
+- Which utility's section of a label is read is not hard-coded to Oncor. The daily job passes each plan's utility to the extraction, and the app works out the shopper's utility from their address. Version 1 only has Oncor plans.
+- A failed label download is tried once more.
+- The Smart Meter Texas file is a CSV whose rows are billing periods, not calendar months.
+- Not taken from the earlier build: credits that replace each other instead of adding, flat-dollar payment fees, and wording on energy tiers. No label has needed them.
