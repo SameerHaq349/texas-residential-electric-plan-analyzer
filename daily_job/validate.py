@@ -3,7 +3,8 @@
 The price check (calculation.check_prices) is the main validation. These checks come first:
 - structure_problems: values that make no sense on their own, or that would make the price check
   meaningless;
-- export_price_problems: the label's three printed prices against the ones Power to Choose lists.
+- export_price_problems: the label's three printed prices against the ones Power to Choose lists;
+- flag_problems: the extraction itself said a person should look at the label.
 Each problem is a plain sentence, stored with the plan in the review table.
 """
 
@@ -68,6 +69,15 @@ def structure_problems(label: LabelExtraction, row: PtcRow) -> list[str]:
     if label.card_fee and not 0 < label.card_fee.percent < 100:
         problems.append(f"the card fee is {label.card_fee.percent} percent")
 
+    return problems
+
+
+def flag_problems(label: LabelExtraction) -> list[str]:
+    """The reasons the extraction gave for a person to look at this label. An empty list means it
+    raised nothing. Either the flag or a listed sentence is enough to hold the plan."""
+    problems = [f'the label has a rule that fits no field: "{sentence}"' for sentence in label.unhandled_rules]
+    if label.flagged:
+        problems.append(f"the extraction flagged this label: {label.flag_reason or 'no reason was given'}")
     return problems
 
 

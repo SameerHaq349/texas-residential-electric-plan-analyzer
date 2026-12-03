@@ -1,4 +1,5 @@
 """The pydantic models. Approved by the owner on 2026-12-02; ask before changing them.
+(The three flag fields at the end of `LabelExtraction` were added on the owner's say, 2026-12-03.)
 
 Three models, as the spec asks:
 
@@ -21,8 +22,10 @@ what Claude is shown):
 - A line that prints $0.00 or N/A is not a rule: leave it out.
 - Bill numbers start at 1 (the first bill of the term).
 - Every rule beyond the basic charges carries `label_wording`: the label's own words for it, copied
-  exactly. It is the only free text Claude writes. It is shown to people (review, disclaimers) and
-  never used in a calculation.
+  exactly. It is shown to people (review, disclaimers) and never used in a calculation.
+- A label the model cannot fully hold is flagged, not forced to fit: `flagged`, `flag_reason` and
+  `unhandled_rules`. A flagged label goes to the review table and is never priced. Together with
+  `label_wording`, these are the only free text Claude writes.
 """
 
 from datetime import date, datetime
@@ -144,6 +147,12 @@ class LabelExtraction(BaseModel):
     requires_autopay: bool = Field(description="True when the label says the plan requires autopay.")
     requires_paperless: bool = Field(description="True when the label says the plan requires paperless billing.")
 
+    flagged: bool = Field(description="True when a person should review this label before its values are used.")
+    flag_reason: str | None = Field(description="Why it is flagged, in one or two plain sentences. null if not flagged.")
+    unhandled_rules: list[str] = Field(
+        description="Sentences copied exactly from the label for rules that change the bill and fit no field. Empty if none."
+    )
+
 
 # ---------------------------------------------------------------------------
 # 2. One stored plan
@@ -186,7 +195,7 @@ class ReviewStage(StrEnum):
 
     DOWNLOAD = "download"  # the label could not be downloaded
     EXTRACTION = "extraction"  # Claude's answer could not be read into LabelExtraction
-    VALIDATION = "validation"  # the values are inconsistent, or the price check failed
+    VALIDATION = "validation"  # the label is flagged, its values are inconsistent, or a price check failed
 
 
 class PlanForReview(PtcRow):

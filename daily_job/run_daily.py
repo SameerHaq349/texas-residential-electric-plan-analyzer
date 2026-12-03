@@ -5,7 +5,8 @@
 1. Download the Power to Choose export and keep the rows we want      (ptc.py)
 2. For each plan: download its label                                  (download.py)
 3.                send the label to Claude                            (extract.py)
-4.                check the answer makes sense on its own             (validate.py)
+4.                hold the plan if the answer flags the label,
+                  or does not make sense on its own                   (validate.py)
 5.                check the label's printed prices are the ones
                   Power to Choose lists                               (validate.py)
 6. Work out Oncor's current delivery charges from today's labels
@@ -29,7 +30,7 @@ from daily_job.download import DownloadError, label_downloader
 from daily_job.extract import ExtractionError, extract_label, make_client
 from daily_job.ptc import ONCOR, download_export, read_export
 from daily_job.store import replace_all
-from daily_job.validate import export_price_problems, structure_problems
+from daily_job.validate import export_price_problems, flag_problems, structure_problems
 from models import (
     DeliveryCharges,
     DeliveryTreatment,
@@ -114,7 +115,7 @@ def process_plans(
         except ExtractionError as error:
             review(row, ReviewStage.EXTRACTION, [str(error)])
             continue
-        problems = structure_problems(label, row) + export_price_problems(label, row)
+        problems = flag_problems(label) + structure_problems(label, row) + export_price_problems(label, row)
         if problems:
             review(row, ReviewStage.VALIDATION, problems, label)
             continue

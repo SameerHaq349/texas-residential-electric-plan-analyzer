@@ -1,7 +1,7 @@
 """The checks on an extraction that need no arithmetic."""
 
 from analysis.validate_labels import extraction_from_facts, load_facts
-from daily_job.validate import export_price_problems, structure_problems
+from daily_job.validate import export_price_problems, flag_problems, structure_problems
 from models import AveragePrices, DeliveryTreatment, EnergyTier, OneTimeCredit, PtcRow, UsageCredit
 
 
@@ -31,6 +31,30 @@ def test_every_hand_typed_label_has_no_problems():
     for facts in load_facts():
         label = extraction_from_facts(facts)
         assert structure_problems(label, row_for(label)) == [], facts["file"]
+
+
+def test_no_hand_typed_label_is_flagged():
+    for facts in load_facts():
+        assert flag_problems(extraction_from_facts(facts)) == [], facts["file"]
+
+
+def test_a_flag_or_an_unhandled_rule_is_a_problem():
+    sentence = "A $3.95 fee applies to each credit card payment."
+    reason = "The card fee is a flat amount, which the card fee field cannot hold."
+
+    both = a_label().model_copy(update={"flagged": True, "flag_reason": reason, "unhandled_rules": [sentence]})
+    assert flag_problems(both) == [
+        f'the label has a rule that fits no field: "{sentence}"',
+        f"the extraction flagged this label: {reason}",
+    ]
+
+    # Either one alone is enough.
+    only_sentence = a_label().model_copy(update={"unhandled_rules": [sentence]})
+    assert flag_problems(only_sentence) == [f'the label has a rule that fits no field: "{sentence}"']
+    only_flag = a_label().model_copy(update={"flagged": True, "flag_reason": "Two energy rates are printed."})
+    assert flag_problems(only_flag) == ["the extraction flagged this label: Two energy rates are printed."]
+    no_reason = a_label().model_copy(update={"flagged": True})
+    assert flag_problems(no_reason) == ["the extraction flagged this label: no reason was given"]
 
 
 def test_label_prices_must_be_the_ones_power_to_choose_lists():

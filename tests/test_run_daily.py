@@ -66,6 +66,9 @@ def test_a_failed_plan_goes_to_review_and_the_rest_carry_on():
     def flaky_extract(pdf, utility):
         if pdf == b"0002.pdf":
             raise ExtractionError("the answer was cut off before it was complete")
+        if pdf == b"0006.pdf":
+            flag = {"flagged": True, "flag_reason": "Two energy rates are printed.", "unhandled_rules": []}
+            return extract(pdf, utility).model_copy(update=flag)
         return extract(pdf, utility)
 
     changes = {
@@ -76,7 +79,7 @@ def test_a_failed_plan_goes_to_review_and_the_rest_carry_on():
     rows = [row_for(file, **changes.get(file, {})) for file in files]
     plans, for_review, _ = process_plans(rows, flaky_download, flaky_extract)
 
-    held = ["0001.pdf", "0002.pdf", "0003.pdf", "0004.pdf"]
+    held = ["0001.pdf", "0002.pdf", "0003.pdf", "0004.pdf", "0006.pdf"]
     assert [plan.ptc_id for plan in plans] == [file for file in files if file not in held]
     by_id = {item.ptc_id: item for item in for_review}
     assert sorted(by_id) == held
@@ -95,6 +98,10 @@ def test_a_failed_plan_goes_to_review_and_the_rest_carry_on():
         f"at 2000 kWh the label prints {printed['2000']}¢ but Power to Choose lists 19.6¢",
     ]
     assert by_id["0004.pdf"].label is not None and by_id["0004.pdf"].price_check is None
+    # The extraction flagged the label, so it is held even though its values would pass every check.
+    assert by_id["0006.pdf"].stage == ReviewStage.VALIDATION
+    assert by_id["0006.pdf"].reasons == ["the extraction flagged this label: Two energy rates are printed."]
+    assert by_id["0006.pdf"].label.flagged
 
 
 def test_current_delivery_charges_are_the_pair_most_labels_print():

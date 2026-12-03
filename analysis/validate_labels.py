@@ -115,6 +115,10 @@ def extraction_from_facts(facts: dict) -> LabelExtraction:
         card_fee=card_fee,
         requires_autopay=any(r.startswith("autopay") for r in facts["requirements"]),
         requires_paperless=any("paperless" in r for r in facts["requirements"]),
+        # Every rule on these 145 labels fits a field, so none is flagged.
+        flagged=False,
+        flag_reason=None,
+        unhandled_rules=[],
     )
 
 

@@ -63,6 +63,9 @@ def label(printed, base, tiers, delivery=(4.06, 6.8673), **rules) -> LabelExtrac
         card_fee=None,
         requires_autopay=False,
         requires_paperless=False,
+        flagged=False,
+        flag_reason=None,
+        unhandled_rules=[],
     )
     values.update(rules)
     return LabelExtraction(**values)

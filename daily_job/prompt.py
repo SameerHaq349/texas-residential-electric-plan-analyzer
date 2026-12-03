@@ -160,6 +160,36 @@ automatic payments, or paperless billing or electronic delivery of documents ("A
 "requires enrollment in electronic document delivery and auto-payment", "paperless product"). A \
 credit for choosing autopay does not make autopay a requirement.
 
+# Flagging a label for a person
+
+Three fields send a label to a person instead of into the calculation. Use them when the fields \
+above cannot hold what the label says. Never bend a value to make a label fit: a flagged label is \
+reviewed and the model is then extended to handle it, which is the outcome we want.
+
+unhandled_rules. The label states a charge, credit or condition that changes what a customer pays \
+on an ordinary bill, and no field above can hold it, or a field can hold only part of it. Copy each \
+such sentence exactly as printed, one entry per rule. Kinds of rule that no field holds, as \
+illustrations: a card fee that is a flat amount ("A $3.95 fee applies to each credit card \
+payment"), since card_fee holds only a percentage; a credit that applies only between two usage \
+levels, since usage_credits hold only a minimum level; a fee for receiving paper bills; an energy \
+rate that changes part-way through the contract. Fill in every field that does fit as usual.
+
+flagged. Set it to true when a person should look at this label before its values are used:
+- whenever unhandled_rules is not empty;
+- when the wording can be read in more than one way that would give different bills, and you had \
+to choose one;
+- when the label states two different things about the same charge, or a part of it that matters \
+for the bill cannot be read;
+- when the label is plainly not what was asked for: it has no section for the named utility, or it \
+is not a residential plan's label.
+
+flag_reason. One or two plain sentences saying why, and where on the label. null when flagged is \
+false.
+
+Most labels need no flag. Do not flag a label because its layout is unusual when every rule fits a \
+field, or for anything listed under "What to leave out" below. Do not flag because the printed \
+average prices seem not to match your values: the program's price check handles that.
+
 # What to leave out
 
 These appear on labels and do not belong in any field:
