@@ -44,8 +44,11 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - An unhandled case is flagged for a person; then the model, calculation and prompt are extended
   and every test, eval and validation is re-run. The extraction flags a label with `flagged`,
   `flag_reason` and `unhandled_rules`; a flagged label goes to review and is not priced.
-- The three agents plus a fourth for free text are for building the evals only (Step 4). The daily
-  job reads each label once.
+- The aim: everything as deterministic and constrained as possible; every nuance handled in a
+  structured way (a field, a calculation rule, a check in code). One issue at a time.
+- Evals compare only the concrete fields (numbers, yes/no, delivery treatment, flagged, any
+  unhandled rule). Free text is not graded, so there is no fourth agent. The agents are for
+  building the evals only (Step 4); the daily job reads each label once.
 - Label delivery numbers are for checking the label only; bills use one current Oncor rate.
 - Shopper defaults: on autopay, credits claimed. Disclaimers in the UI where that changes a plan.
 - English listings only. No label date. Cancellation fee and renewable % come from the export.
