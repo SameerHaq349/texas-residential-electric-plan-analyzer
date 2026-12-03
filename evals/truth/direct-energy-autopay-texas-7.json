@@ -1,0 +1,45 @@
+{
+  "provider": "DIRECT ENERGY",
+  "plan": "Autopay Texas 7",
+  "term_months": 7,
+  "efl_url": "https://m-api.directenergy.com/de-mobile-oam-services/defl/D1F00201594119A.pdf",
+  "export_prices": {
+    "kwh_500": 13.7,
+    "kwh_1000": 12.8,
+    "kwh_2000": 12.3
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "$5.00 fee per billing cycle when not on autopay. The plan also requires autopay to enroll, which is eligibility, not a rule.",
+  "extracted": {
+    "base_charge_dollars": 4.95,
+    "tdu_values_source": "listed",
+    "tdu_base_charge_dollars": 4.06,
+    "tdu_usage_charge_cents": 6.8673,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 5.0321,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": null,
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [
+      {
+        "autopay_enabled": false,
+        "bill_impact": 5.0,
+        "source_quote": null
+      }
+    ],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 13.7,
+      "kwh_1000": 12.8,
+      "kwh_2000": 12.3
+    },
+    "issue_date": "2026-11-13",
+    "cancellation_fee": "$75"
+  }
+}

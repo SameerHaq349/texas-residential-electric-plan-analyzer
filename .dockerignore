@@ -1,0 +1,14 @@
+# Never in an image: secrets and personal files.
+.env
+.env.*
+data/
+
+.git/
+.venv/
+**/__pycache__/
+.pytest_cache/
+**/node_modules/
+frontend/dist/
+evals/
+tests/
+docs/

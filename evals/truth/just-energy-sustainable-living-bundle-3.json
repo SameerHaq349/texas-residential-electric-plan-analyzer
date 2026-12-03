@@ -1,0 +1,47 @@
+{
+  "provider": "JUST ENERGY",
+  "plan": "Sustainable Living Bundle - 3",
+  "term_months": 3,
+  "efl_url": "https://webs.justenergydeals.com/Generate_Docs/Generate_EflLinks.aspx?RID=M+o7fT9Oo/s=&RCID=gNASPlhlupI=&L=6f+Ch9flI7k=",
+  "export_prices": {
+    "kwh_500": 10.8,
+    "kwh_1000": 10.0,
+    "kwh_2000": 9.6
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "One-time $49.99 set-up fee; the label spreads 1/12 of it into the printed prices even though the term is 3 months.",
+  "extracted": {
+    "base_charge_dollars": 0.0,
+    "tdu_values_source": "listed",
+    "tdu_base_charge_dollars": 4.06,
+    "tdu_usage_charge_cents": 6.8673,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 2.3,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": null,
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [],
+    "term_wide_transaction": [
+      {
+        "amount_dollars": 49.99,
+        "months_passed": 0,
+        "claim_required": false,
+        "label_spread_months": 12,
+        "source_quote": null
+      }
+    ],
+    "printed_prices": {
+      "kwh_500": 10.8,
+      "kwh_1000": 10.0,
+      "kwh_2000": 9.6
+    },
+    "issue_date": "2026-12-01",
+    "cancellation_fee": "$175 per ESI ID"
+  }
+}

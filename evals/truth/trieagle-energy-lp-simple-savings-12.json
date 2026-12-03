@@ -1,0 +1,39 @@
+{
+  "provider": "TRIEAGLE ENERGY LP",
+  "plan": "Simple Savings 12",
+  "term_months": 12,
+  "efl_url": "https://shopping.trieagleenergy.com/PDFGenerator?formType=EnergyFactsLabel&comProdId=ONXTESMSAVC12AA&tdsp=ONCOR&lang=en&custClass=Residential",
+  "export_prices": {
+    "kwh_500": 15.7,
+    "kwh_1000": 15.2,
+    "kwh_2000": 14.9
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "All-in rate: the pricing lists only a base charge and an energy charge, with no delivery lines and no statement that delivery is passed through, and those two charges alone reproduce the printed prices. So delivery is bundled. The first live run read this as 'omitted' and it failed the price check.",
+  "extracted": {
+    "base_charge_dollars": 4.95,
+    "tdu_values_source": "bundled",
+    "tdu_base_charge_dollars": null,
+    "tdu_usage_charge_cents": null,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 14.7,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": null,
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 15.7,
+      "kwh_1000": 15.2,
+      "kwh_2000": 14.9
+    },
+    "issue_date": "2026-12-01",
+    "cancellation_fee": "$20 multiplied by the number of months remaining in the term"
+  }
+}

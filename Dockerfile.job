@@ -1,0 +1,13 @@
+# The daily job: Power to Choose -> labels -> Claude -> Postgres. Run once a day by a scheduler.
+#   docker build -f Dockerfile.job -t plan-analyzer-job .
+#
+# The base image ships Chromium for labels that are web pages. Its version must match the
+# `playwright` version in requirements.txt.
+
+FROM mcr.microsoft.com/playwright/python:v1.65.3-noble
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY run_daily.py calculation.py models.py ./
+COPY pipeline/ pipeline/
+CMD ["python", "run_daily.py"]

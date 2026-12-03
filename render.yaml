@@ -1,0 +1,40 @@
+# The hosted setup on Render, written down: a database, the web service and the daily job.
+# Nothing is deployed until this file is applied in a Render account (see docs/DEPLOY.md).
+# Not yet applied anywhere, so treat it as a draft: field names follow Render's Blueprint spec as
+# read in December 2026 (https://render.com/docs/blueprint-spec).
+
+databases:
+  - name: plan-analyzer-db
+    databaseName: plan_analyzer
+    plan: 0.1c-256mb
+    postgresMajorVersion: "17"
+    ipAllowList: []            # reachable only from the services below, not from the internet
+
+services:
+  # The API, which also serves the React page.
+  - type: web
+    name: plan-analyzer-web
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: 0.5c-512mb
+    healthCheckPath: /api/status
+    envVars:
+      - key: DATABASE_URL      # replace with the read-only user's URL after creating it (docs/DEPLOY.md)
+        fromDatabase:
+          name: plan-analyzer-db
+          property: connectionString
+
+  # The daily job. 12:00 UTC is 6:00 am Central in winter, 7:00 am in summer.
+  - type: cron
+    name: plan-analyzer-daily
+    runtime: docker
+    dockerfilePath: ./Dockerfile.job
+    schedule: "0 12 * * *"
+    plan: 1c-2g                # the headless browser needs more memory than the smallest size
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: plan-analyzer-db
+          property: connectionString
+      - key: ANTHROPIC_API_KEY
+        sync: false            # typed into Render's dashboard, never stored in this file

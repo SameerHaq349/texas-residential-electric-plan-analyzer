@@ -1,0 +1,39 @@
+{
+  "provider": "Ranchero Power",
+  "plan": "Ranchero Smart & Fixed -12",
+  "term_months": 12,
+  "efl_url": "https://bit.ly/4Ahd6xu",
+  "export_prices": {
+    "kwh_500": 13.3,
+    "kwh_1000": 12.4,
+    "kwh_2000": 12.0
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "Energy charge printed as $0.046545 per kWh. Delivery charges are not printed.",
+  "extracted": {
+    "base_charge_dollars": 4.95,
+    "tdu_values_source": "omitted",
+    "tdu_base_charge_dollars": null,
+    "tdu_usage_charge_cents": null,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 4.6545,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": null,
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 13.3,
+      "kwh_1000": 12.4,
+      "kwh_2000": 12.0
+    },
+    "issue_date": "2026-11-05",
+    "cancellation_fee": "$179"
+  }
+}

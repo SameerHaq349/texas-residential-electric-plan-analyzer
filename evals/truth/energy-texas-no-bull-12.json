@@ -1,0 +1,45 @@
+{
+  "provider": "Energy Texas",
+  "plan": "No Bull 12",
+  "term_months": 12,
+  "efl_url": "https://api.energytexas.com/api/pricing/offers/latest-offers-efl/12711/?locale=en",
+  "export_prices": {
+    "kwh_500": 12.0,
+    "kwh_1000": 12.0,
+    "kwh_2000": 12.1
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "Same template and numbers as Rhythm Digital Choice 12 (same legal entity).",
+  "extracted": {
+    "base_charge_dollars": 0.0,
+    "tdu_values_source": "listed",
+    "tdu_base_charge_dollars": 4.06,
+    "tdu_usage_charge_cents": 6.8673,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 5.276,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": null,
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [
+      {
+        "autopay_enabled": true,
+        "bill_impact": -5.0,
+        "source_quote": null
+      }
+    ],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 12.0,
+      "kwh_1000": 12.0,
+      "kwh_2000": 12.1
+    },
+    "issue_date": "2026-12-01",
+    "cancellation_fee": "$20 for each whole month remaining in the contract term"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "provider": "SMARTENERGY HOLDINGS LLC",
+  "plan": "SmartGreen 12 $200 Bill Credit",
+  "term_months": 12,
+  "efl_url": "https://texas.smartenergy.com/docs/efls/output/20261106_F_ONC_SG12-1MNTHBC_M2001.pdf",
+  "export_prices": {
+    "kwh_500": 14.7,
+    "kwh_1000": 13.8,
+    "kwh_2000": 13.3
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "Two $100 credits the customer must claim: one on the first bill, one after 6 months. Neither is in the printed prices.",
+  "extracted": {
+    "base_charge_dollars": 4.95,
+    "tdu_values_source": "listed",
+    "tdu_base_charge_dollars": 4.06,
+    "tdu_usage_charge_cents": 6.8673,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 6.0,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": null,
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [],
+    "term_wide_transaction": [
+      {
+        "amount_dollars": -100.0,
+        "months_passed": 0,
+        "claim_required": true,
+        "label_spread_months": null,
+        "source_quote": null
+      },
+      {
+        "amount_dollars": -100.0,
+        "months_passed": 6,
+        "claim_required": true,
+        "label_spread_months": null,
+        "source_quote": null
+      }
+    ],
+    "printed_prices": {
+      "kwh_500": 14.7,
+      "kwh_1000": 13.8,
+      "kwh_2000": 13.3
+    },
+    "issue_date": "2026-11-06",
+    "cancellation_fee": "$20.00 early termination fee per month remaining in the Initial Term"
+  }
+}

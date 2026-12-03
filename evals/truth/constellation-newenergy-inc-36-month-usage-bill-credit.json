@@ -1,0 +1,53 @@
+{
+  "provider": "CONSTELLATION NEWENERGY INC",
+  "plan": "36 Month Usage Bill Credit",
+  "term_months": 36,
+  "efl_url": "https://www.constellation.com/bin/residential/GetContractVersionPDF?versionNum=5062227",
+  "export_prices": {
+    "kwh_500": 17.8,
+    "kwh_1000": 13.9,
+    "kwh_2000": 14.7
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "Stacked credits: $35 at 1,000 kWh plus an additional $15 at 2,000 kWh. The $0 minimum usage fee line is not a rule.",
+  "extracted": {
+    "base_charge_dollars": 0.0,
+    "tdu_values_source": "listed",
+    "tdu_base_charge_dollars": 4.06,
+    "tdu_usage_charge_cents": 6.8673,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 10.12,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": {
+      "additive": true,
+      "bill_credit_tiers": [
+        {
+          "from_kwh": 1000,
+          "cred_amt_dollars": 35.0,
+          "source_quote": null
+        },
+        {
+          "from_kwh": 2000,
+          "cred_amt_dollars": 15.0,
+          "source_quote": null
+        }
+      ]
+    },
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 17.8,
+      "kwh_1000": 13.9,
+      "kwh_2000": 14.7
+    },
+    "issue_date": "2026-11-25",
+    "cancellation_fee": "$150.00"
+  }
+}

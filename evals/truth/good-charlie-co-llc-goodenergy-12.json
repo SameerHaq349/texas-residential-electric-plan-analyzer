@@ -1,0 +1,38 @@
+{
+  "provider": "GOOD CHARLIE & CO LLC",
+  "plan": "GoodEnergy 12",
+  "term_months": 12,
+  "efl_url": "https://api.goodcharlie.com/products/2046/EFL/Oncor/latest/en",
+  "export_prices": {
+    "kwh_500": 15.8,
+    "kwh_1000": 14.9,
+    "kwh_2000": 14.4
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "extracted": {
+    "base_charge_dollars": 4.95,
+    "tdu_values_source": "listed",
+    "tdu_base_charge_dollars": 4.06,
+    "tdu_usage_charge_cents": 6.8673,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 7.1,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": null,
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 15.8,
+      "kwh_1000": 14.9,
+      "kwh_2000": 14.4
+    },
+    "issue_date": "2026-11-18",
+    "cancellation_fee": "$20 per month remaining on the Contract term"
+  }
+}

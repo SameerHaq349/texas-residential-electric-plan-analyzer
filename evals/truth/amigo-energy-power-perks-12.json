@@ -1,0 +1,52 @@
+{
+  "provider": "AMIGO ENERGY",
+  "plan": "Power Perks - 12",
+  "term_months": 12,
+  "efl_url": "https://webs.amigoenergy.com/Generate_Docs/Generate_EflLinks.aspx?RID=cjKwZCUAdx8=&RCID=rv5fvOkFHh4=&L=6f+Ch9flI7k=",
+  "export_prices": {
+    "kwh_500": 24.7,
+    "kwh_1000": 11.8,
+    "kwh_2000": 17.8
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "Power to Choose lists prices 1.5\u00a2 higher than the label at every usage level.",
+  "extracted": {
+    "base_charge_dollars": 0.0,
+    "tdu_values_source": "listed",
+    "tdu_base_charge_dollars": 4.06,
+    "tdu_usage_charge_cents": 6.8673,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 15.5,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": {
+      "additive": true,
+      "bill_credit_tiers": [
+        {
+          "from_kwh": 1000,
+          "cred_amt_dollars": 125.0,
+          "source_quote": null
+        }
+      ]
+    },
+    "min_usage_fee": {
+      "up_to_kwh": 400,
+      "fee_dollars": 4.99,
+      "source_quote": null
+    },
+    "processing_fee": null,
+    "autopay_rules": [],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 23.2,
+      "kwh_1000": 10.3,
+      "kwh_2000": 16.3
+    },
+    "issue_date": "2026-12-01",
+    "cancellation_fee": "$175 per ESIID"
+  }
+}

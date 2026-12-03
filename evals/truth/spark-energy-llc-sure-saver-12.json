@@ -1,0 +1,49 @@
+{
+  "provider": "SPARK ENERGY LLC",
+  "plan": "Sure Saver 12",
+  "term_months": 12,
+  "efl_url": "https://signup.sparkenergy.com/getdocument/?getproductpdf=1&productid=154445&type=EFL_MSFCREDIT&title=154445_EFL_MSFCREDIT&language=english",
+  "export_prices": {
+    "kwh_500": 18.2,
+    "kwh_1000": 7.8,
+    "kwh_2000": 12.6
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "known_conflict": "The label says the $100 credit applies when usage is 'greater than 1,000 kWh' (so 1,001), but its printed 1,000 kWh price (7.8\u00a2) includes the credit. The label contradicts itself; the pipeline should fail it.",
+  "notes": "Also has small-commercial price rows that must be ignored.",
+  "extracted": {
+    "base_charge_dollars": 0.0,
+    "tdu_values_source": "listed",
+    "tdu_base_charge_dollars": 4.06,
+    "tdu_usage_charge_cents": 6.8673,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 10.49,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": {
+      "additive": true,
+      "bill_credit_tiers": [
+        {
+          "from_kwh": 1001,
+          "cred_amt_dollars": 100.0,
+          "source_quote": null
+        }
+      ]
+    },
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 18.2,
+      "kwh_1000": 7.8,
+      "kwh_2000": 12.6
+    },
+    "issue_date": "2026-12-01",
+    "cancellation_fee": "$100.00"
+  }
+}

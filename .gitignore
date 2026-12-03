@@ -152,6 +152,9 @@ activemq-data/
 # Environments
 .env
 .envrc
+
+# Project data: downloaded EFL PDFs and personal usage files. Never commit.
+data/
 .venv
 env/
 venv/
@@ -221,3 +224,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Frontend
+node_modules/

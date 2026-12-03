@@ -24,6 +24,7 @@ CREATE TABLE extraction_failures (
     plan_name      TEXT        NOT NULL,
     utility        TEXT        NOT NULL,
     efl_url        TEXT        NOT NULL,
+    step           TEXT        NOT NULL,
     raw_output     JSONB,
     reasons        JSONB,
     attempted_at   TIMESTAMPTZ NOT NULL DEFAULT now()

@@ -1,0 +1,45 @@
+{
+  "provider": "Texans Choice Power LLC",
+  "plan": "Texas Instant 12",
+  "term_months": 12,
+  "efl_url": "https://signup.texanschoicepower.com/getdocument/?getproductpdf=1&productid=153829&type=EFL_TIEREDPRICING&title=153829_EFL_TIEREDPRICING&language=english",
+  "export_prices": {
+    "kwh_500": 27.0,
+    "kwh_1000": 13.5,
+    "kwh_2000": 13.8
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "Energy charge applies only above 1,000 kWh; delivery is bundled into the $135 base charge. The label prints the delivery lines as $0.00.",
+  "extracted": {
+    "base_charge_dollars": 135.0,
+    "tdu_values_source": "bundled",
+    "tdu_base_charge_dollars": null,
+    "tdu_usage_charge_cents": null,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": 1000,
+        "rate_cents": 0.0,
+        "source_quote": null
+      },
+      {
+        "from_kwh": 1000,
+        "to_kwh": null,
+        "rate_cents": 14.0,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": null,
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 27.0,
+      "kwh_1000": 13.5,
+      "kwh_2000": 13.8
+    },
+    "issue_date": "2026-12-01",
+    "cancellation_fee": "$200.00"
+  }
+}

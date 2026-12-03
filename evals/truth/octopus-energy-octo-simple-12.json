@@ -1,0 +1,49 @@
+{
+  "provider": "Octopus Energy",
+  "plan": "Octo Simple 12",
+  "term_months": 12,
+  "efl_url": "https://octopusenergy.com/efl?productId=OCTO-SIMPLE-12&serviceProvider=ONCOR&loadZone=LZ_NORTH",
+  "export_prices": {
+    "kwh_500": 12.1,
+    "kwh_1000": 12.2,
+    "kwh_2000": 12.2
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "The label is a web page; this PDF is that page printed by the headless browser. Prints Oncor's per-kWh charge as 6.97¢, where most labels print 6.8673¢. $5 autopay credit per bill; 2% card processing fee.",
+  "extracted": {
+    "base_charge_dollars": 0.0,
+    "tdu_values_source": "listed",
+    "tdu_base_charge_dollars": 4.06,
+    "tdu_usage_charge_cents": 6.97,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 5.3117,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": null,
+    "min_usage_fee": null,
+    "processing_fee": {
+      "type": "percent",
+      "value": 2.0,
+      "source_quote": null
+    },
+    "autopay_rules": [
+      {
+        "autopay_enabled": true,
+        "bill_impact": -5.0,
+        "source_quote": null
+      }
+    ],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 12.1,
+      "kwh_1000": 12.2,
+      "kwh_2000": 12.2
+    },
+    "issue_date": "2026-12-01",
+    "cancellation_fee": "$150"
+  }
+}

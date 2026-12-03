@@ -1,0 +1,42 @@
+# The same containers that get deployed, run on this machine.
+#
+#   docker compose up --build              database + web page at http://127.0.0.1:8000
+#   docker compose run --rm job            one run of the daily job (calls Claude, about $3)
+#
+# The job takes ANTHROPIC_API_KEY from your .env. The database here is a throwaway local one.
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: plan_analyzer
+      POSTGRES_PASSWORD: local-only
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d plan_analyzer"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://postgres:local-only@db:5432/plan_analyzer
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  job:
+    build:
+      context: .
+      dockerfile: Dockerfile.job
+    profiles: ["job"]
+    environment:
+      DATABASE_URL: postgresql://postgres:local-only@db:5432/plan_analyzer
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    depends_on:
+      db:
+        condition: service_healthy

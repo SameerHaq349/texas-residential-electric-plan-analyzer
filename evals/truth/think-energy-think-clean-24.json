@@ -1,0 +1,39 @@
+{
+  "provider": "Think Energy",
+  "plan": "Think Clean 24",
+  "term_months": 24,
+  "efl_url": "https://api.thinkenergy.onproton.io/enrollment/get_latest_document?lang=en&product_code=tx.thinkclean.ap.fixed&tdsp_id=3&doc_type=EFL&term=24&promo_code=PTC1",
+  "export_prices": {
+    "kwh_500": 16.0,
+    "kwh_1000": 15.1,
+    "kwh_2000": 14.6
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "Requires automatic payments to enroll (eligibility). The $29.95 product change fee is not a billing rule.",
+  "extracted": {
+    "base_charge_dollars": 4.95,
+    "tdu_values_source": "listed",
+    "tdu_base_charge_dollars": 4.06,
+    "tdu_usage_charge_cents": 6.8673,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 7.3,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": null,
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 16.0,
+      "kwh_1000": 15.1,
+      "kwh_2000": 14.6
+    },
+    "issue_date": "2026-10-05",
+    "cancellation_fee": "$200"
+  }
+}

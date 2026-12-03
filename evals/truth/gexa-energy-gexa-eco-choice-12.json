@@ -1,0 +1,39 @@
+{
+  "provider": "GEXA ENERGY",
+  "plan": "Gexa Eco Choice 12",
+  "term_months": 12,
+  "efl_url": "https://eflviewer.gexaenergy.com/eflviewer.aspx?lang=EN&prodcode=GXAECOCHI12&tdspcode=ONCOR_ELEC",
+  "export_prices": {
+    "kwh_500": 12.7,
+    "kwh_1000": 12.3,
+    "kwh_2000": 12.1
+  },
+  "labelled_by": "Claude (claude-fable-5-2), reading the PDF's text on 2026-12-01. Not yet checked by a person.",
+  "notes": "No base charge line on the label.",
+  "extracted": {
+    "base_charge_dollars": 0.0,
+    "tdu_values_source": "listed",
+    "tdu_base_charge_dollars": 4.06,
+    "tdu_usage_charge_cents": 6.8673,
+    "energy_charge_tiers": [
+      {
+        "from_kwh": 0,
+        "to_kwh": null,
+        "rate_cents": 5.07,
+        "source_quote": null
+      }
+    ],
+    "bill_credit": null,
+    "min_usage_fee": null,
+    "processing_fee": null,
+    "autopay_rules": [],
+    "term_wide_transaction": [],
+    "printed_prices": {
+      "kwh_500": 12.7,
+      "kwh_1000": 12.3,
+      "kwh_2000": 12.1
+    },
+    "issue_date": "2026-11-05",
+    "cancellation_fee": "$150.00"
+  }
+}

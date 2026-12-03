@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../../Downloads/plan-analyzer-pipeline/pipeline"
+		},
+		{
+			"path": "../../Downloads/plan-analyzer-pipeline/tests"
+		}
+	],
+	"settings": {}
+}
