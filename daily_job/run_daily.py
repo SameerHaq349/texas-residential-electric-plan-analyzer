@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 import psycopg
 from dotenv import load_dotenv
 
-from calculation import check_prices
+from calculation import PRICE_TOLERANCE_CENTS, check_prices
 from daily_job.download import DownloadError, label_downloader
 from daily_job.extract import ExtractionError, extract_label, make_client
 from daily_job.ptc import ONCOR, download_export, read_export
@@ -60,12 +60,11 @@ def price_check_problems(check: PriceCheck) -> list[str]:
         (1000, check.printed.kwh_1000, check.calculated.kwh_1000),
         (2000, check.printed.kwh_2000, check.calculated.kwh_2000),
     ]
-    rounded = [(kwh, printed, round(calculated, 2)) for kwh, printed, calculated in levels]
     return [
-        f"at {kwh} kWh the label prints {printed}¢ but the extracted values give {calculated}¢"
-        for kwh, printed, calculated in rounded
-        if round(calculated, 1) != printed
-    ] or ["the calculated prices do not match the printed ones"]
+        f"at {kwh} kWh the label prints {printed}¢ but the extracted values give {round(calculated, 2)}¢"
+        for kwh, printed, calculated in levels
+        if abs(calculated - printed) > PRICE_TOLERANCE_CENTS
+    ]
 
 
 def process_plans(
