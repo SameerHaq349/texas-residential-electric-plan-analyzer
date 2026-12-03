@@ -1,0 +1,171 @@
+"""Building the evals: the reader call (API replaced by a stand-in) and the comparison of answers."""
+
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from analysis.validate_labels import extraction_from_facts, load_facts
+from daily_job.prompt import PROMPT
+from evals.compare import compare_all, concrete, differing_fields, write_report
+from evals.read_labels import READERS, ReaderError, cost_dollars, read_and_save, read_label, reading_path
+from evals.reader_prompt import READER_PROMPT
+from models import LabelExtraction, UsageCredit
+
+FACTS = {facts["file"].removesuffix(".pdf"): facts for facts in load_facts()}
+
+
+def label(name: str) -> LabelExtraction:
+    return extraction_from_facts(FACTS[name])
+
+
+def with_credits() -> LabelExtraction:
+    """Constellation (0038): two usage credits, at 1000 and 2000 kWh."""
+    return label("0038")
+
+
+class FakeClient:
+    def __init__(self, result):
+        self.result = result
+        self.request = None
+        self.messages = SimpleNamespace(parse=self.parse)
+
+    def parse(self, **request):
+        self.request = request
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+def answer(parsed_output, stop_reason="end_turn"):
+    usage = SimpleNamespace(
+        input_tokens=4000, output_tokens=1000, cache_creation_input_tokens=None, cache_read_input_tokens=2000
+    )
+    return SimpleNamespace(parsed_output=parsed_output, stop_reason=stop_reason, usage=usage)
+
+
+# --- the reader call ---------------------------------------------------------------------------
+
+
+def test_a_reader_gets_the_pdf_and_the_reader_instructions_not_the_pipeline_prompt():
+    client = FakeClient(answer(label("0000")))
+    result, tokens = read_label(client, "claude-fable-5-2", b"%PDF-1.4 a label", "ONCOR ELECTRIC DELIVERY COMPANY")
+
+    assert result == label("0000")
+    assert tokens == {"input": 4000, "output": 1000, "cache_write": 0, "cache_read": 2000}
+    request = client.request
+    assert request["model"] == "claude-fable-5-2"
+    assert request["output_format"] is LabelExtraction
+    assert request["system"][0]["text"] == READER_PROMPT
+    assert READER_PROMPT != PROMPT
+    document, text = request["messages"][0]["content"]
+    assert document["type"] == "document"
+    assert "ONCOR ELECTRIC DELIVERY COMPANY" in text["text"]
+
+
+def test_a_reader_with_no_complete_answer_is_an_error():
+    for response in (answer(None), answer(label("0000"), "refusal"), answer(label("0000"), "max_tokens")):
+        with pytest.raises(ReaderError):
+            read_label(FakeClient(response), READERS[0], b"%PDF", "ONCOR")
+    with pytest.raises(ReaderError):
+        read_label(FakeClient(ValueError("not the model")), READERS[0], b"%PDF", "ONCOR")
+
+
+def test_cost_is_worked_out_from_the_token_counts():
+    tokens = {"input": 1_000_000, "output": 100_000, "cache_write": 0, "cache_read": 1_000_000}
+    assert cost_dollars("claude-opus-5-5", tokens) == pytest.approx(4.00 + 2.00 + 0.20)
+
+
+def test_an_answer_is_saved_and_a_failure_is_not(tmp_path):
+    pdfs, readings = tmp_path / "pdfs", tmp_path / "readings"
+    pdfs.mkdir()
+    (pdfs / "0000.pdf").write_bytes(b"%PDF-1.4")
+
+    line = read_and_save(FakeClient(answer(label("0000"))), READERS[0], "0000", pdfs, readings)
+    assert line.startswith("read")
+    saved = json.loads(reading_path(readings, READERS[0], "0000").read_text())
+    assert LabelExtraction(**saved["label"]) == label("0000")
+
+    line = read_and_save(FakeClient(answer(None)), READERS[1], "0000", pdfs, readings)
+    assert line.startswith("FAILED")
+    assert not reading_path(readings, READERS[1], "0000").exists()
+
+
+# --- comparing answers -------------------------------------------------------------------------
+
+
+def test_wording_and_order_do_not_count():
+    one = with_credits()
+    assert len(one.usage_credits) == 2
+    reworded = [credit.model_copy(update={"label_wording": "said another way"}) for credit in one.usage_credits]
+    other = one.model_copy(update={"usage_credits": list(reversed(reworded)), "flag_reason": "a note"})
+    assert concrete(one) == concrete(other)
+
+
+def test_any_listed_rule_counts_but_not_which_sentence():
+    plain = label("0000")
+    one = plain.model_copy(update={"flagged": True, "unhandled_rules": ["A $3.95 fee applies."]})
+    other = plain.model_copy(update={"flagged": True, "unhandled_rules": ["A fee of $3.95 applies to card payments."]})
+    assert concrete(one) == concrete(other)
+    assert differing_fields([concrete(plain), concrete(one)]) == ["flagged", "has_unhandled_rules"]
+
+
+def test_a_different_number_is_a_difference():
+    one = with_credits()
+    credits = [one.usage_credits[0], one.usage_credits[1].model_copy(update={"min_kwh": 2001})]
+    other = one.model_copy(update={"usage_credits": credits, "base_charge_dollars": one.base_charge_dollars + 1})
+    assert differing_fields([concrete(one), concrete(one), concrete(other)]) == ["base_charge_dollars", "usage_credits"]
+
+
+def test_a_rule_one_reader_missed_is_a_difference():
+    one = with_credits()
+    other = one.model_copy(update={"usage_credits": one.usage_credits[:1]})
+    printed = one.printed_prices.model_copy(update={"kwh_500": one.printed_prices.kwh_500 + 0.1})
+    third = one.model_copy(update={"printed_prices": printed})
+    assert differing_fields([concrete(one), concrete(other), concrete(third)]) == ["printed_prices", "usage_credits"]
+
+
+def save(readings, model, name, reading):
+    path = reading_path(readings, model, name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"label": reading.model_dump(mode="json"), "tokens": {}}))
+
+
+def test_labels_are_sorted_into_agreed_differing_and_unread(tmp_path):
+    # 0000: all three agree, and match Step 1.
+    for model in READERS:
+        save(tmp_path, model, "0000", label("0000"))
+    # 0001: the third reader has a different base charge.
+    for model in READERS[:2]:
+        save(tmp_path, model, "0001", label("0001"))
+    save(tmp_path, READERS[2], "0001", label("0001").model_copy(update={"base_charge_dollars": 9.95}))
+    # 0002: only two readers have answered.
+    for model in READERS[:2]:
+        save(tmp_path, model, "0002", label("0002"))
+    # 0038: all three agree with each other, but not with the Step 1 values.
+    extra = UsageCredit(min_kwh=3000, amount_dollars=10, label_wording="x")
+    for model in READERS:
+        save(tmp_path, model, "0038", with_credits().model_copy(update={"usage_credits": [extra]}))
+
+    hand_typed = {name: label(name) for name in ("0000", "0001", "0002", "0038")}
+    result = compare_all(["0000", "0001", "0002", "0038"], tmp_path, hand_typed)
+
+    assert list(result["agreed"]) == ["0000", "0038"]
+    assert result["agreed"]["0000"] == label("0000")
+    assert result["disagreed"] == {
+        "0001": {
+            "base_charge_dollars": {
+                READERS[0]: label("0001").base_charge_dollars,
+                READERS[1]: label("0001").base_charge_dollars,
+                READERS[2]: 9.95,
+            }
+        }
+    }
+    assert result["unread"] == ["0002"]
+    assert list(result["differs_from_step_1"]) == ["0038"]
+    assert list(result["differs_from_step_1"]["0038"]) == ["usage_credits"]
+
+    report = write_report(result, {"0001": "Example Energy / Example 12"})
+    assert "All three readers agree on every concrete field: 2" in report
+    assert "### 0001 (Example Energy / Example 12)" in report
+    assert "9.95" in report
