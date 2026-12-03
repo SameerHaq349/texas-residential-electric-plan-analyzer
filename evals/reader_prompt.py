@@ -68,7 +68,13 @@ Two credits with different levels are two entries.
 minimum_usage_fee: a fee charged on bills where usage is below a level. waived_at_kwh is the usage \
 at which the fee stops: "less than 400 kWh" is 400, "999 kWh or less" is 1000.
 
-autopay_credit: money taken off each bill while the customer is on automatic payments.
+autopay_credit: money taken off each bill while the customer is on automatic payments. \
+card_required is true when the label says the credit is kept only while a credit or debit card \
+(not a bank account) is registered for automatic payments. first_bill_without_autopay is true when \
+the label says every new account gets the credit on its first bill whether or not it is on \
+automatic payments. Both are false when the label does not say so. A label that sets these \
+conditions and also lists a card fee is held by these values and card_fee together; that is not a \
+reason to flag.
 
 no_autopay_fee: money added to each bill when the customer is not on automatic payments.
 

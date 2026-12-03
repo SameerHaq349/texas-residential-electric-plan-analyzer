@@ -133,7 +133,16 @@ $4.99 will apply to billing cycles less than 400 kWh").
 
 autopay_credit and no_autopay_fee. These are opposites, and a label usually has only one of them. \
 autopay_credit is money taken off each bill while the customer is on automatic payments ("Autopay \
-Discount: $5.00 per billing cycle", "Auto Pay & Paperless Credit: $5.00 per month"). \
+Discount: $5.00 per billing cycle", "Auto Pay & Paperless Credit: $5.00 per month"). Two yes/no \
+values record conditions some labels put on the credit; both are false when the label does not \
+state them. card_required is true when the credit is kept only while a credit or debit card is \
+registered for autopay ("To maintain this credit on subsequent invoices, a valid credit card or \
+debit card must be registered for autopay"; "bank account routing (ACH) registration is not \
+supported for initial setup"). first_bill_without_autopay is true when every new account gets the \
+credit on its first bill, on autopay or not ("All new accounts will automatically receive this \
+$5.00 credit on their initial invoice as a courtesy grace period"). A label with these conditions \
+that also lists a card fee is fully held by these values and card_fee: the program works out which \
+bills get the credit and the fee, so it is not a reason to flag. \
 no_autopay_fee is money added to each bill when the customer is not on automatic payments \
 ("You will incur a fee of $5.00 per billing period if you are not enrolled in Autopay", \
 "Autopay Breakage Fee: $5.00 per billing cycle if automatic payment is not successful or customer \

@@ -14,6 +14,7 @@ only to check that label. A shopper's bill uses the utility's current charges fo
 """
 
 from models import (
+    AutopayCredit,
     AveragePrices,
     DeliveryCharges,
     DeliveryTreatment,
@@ -75,11 +76,28 @@ def usage_charges(label: LabelExtraction, delivery: DeliveryCharges, kwh: float)
     )
 
 
-def autopay_amount(label: LabelExtraction, on_autopay: bool) -> float:
-    """Dollars added to a bill for autopay: a credit (negative) when on it, a fee when not."""
-    if on_autopay:
-        return -label.autopay_credit.amount_dollars if label.autopay_credit else 0.0
-    return label.no_autopay_fee.amount_dollars if label.no_autopay_fee else 0.0
+def gets_autopay_credit(credit: AutopayCredit, bill_number: int, shopper: Shopper) -> bool:
+    """Whether the shopper gets the autopay credit on this bill.
+
+    Two conditions some labels add (Octopus): every new account gets the credit on the first bill,
+    and from then on it needs a card on autopay, not a bank account.
+    """
+    if bill_number == 1 and credit.first_bill_without_autopay:
+        return True
+    if not shopper.on_autopay:
+        return False
+    return shopper.pays_by_card or not credit.card_required
+
+
+def autopay_amount(label: LabelExtraction, bill_number: int, shopper: Shopper) -> float:
+    """Dollars added to a bill for autopay: a credit (negative) when the shopper gets it, and a fee
+    when the label charges one for not being on autopay."""
+    amount = 0.0
+    if label.autopay_credit and gets_autopay_credit(label.autopay_credit, bill_number, shopper):
+        amount -= label.autopay_credit.amount_dollars
+    if label.no_autopay_fee and not shopper.on_autopay:
+        amount += label.no_autopay_fee.amount_dollars
+    return amount
 
 
 # ---------------------------------------------------------------------------
@@ -117,12 +135,15 @@ def label_average_price_cents(label: LabelExtraction, current_delivery: Delivery
     """Average price in cents per kWh at a usage level, the way the labels calculate it.
 
     What the labels do, found by reproducing the printed prices of 145 labels:
-    - they assume the shopper is on autopay (autopay credits are in, no-autopay fees are out);
+    - they assume the shopper gets the autopay credit on every bill (autopay credits are in,
+      no-autopay fees are out);
     - a one-time fee is spread over the number of months the label states;
     - one-time credits and card fees are left out.
     """
     delivery = delivery_for_label_check(label, current_delivery)
-    dollars = usage_charges(label, delivery, kwh) + autopay_amount(label, on_autopay=True)
+    dollars = usage_charges(label, delivery, kwh)
+    if label.autopay_credit:
+        dollars -= label.autopay_credit.amount_dollars
     for fee in label.one_time_fees:
         if fee.label_spread_months:
             dollars += fee.amount_dollars / fee.label_spread_months
@@ -176,7 +197,7 @@ def term_bills(
     for bill_number, kwh in enumerate(monthly_kwh, start=1):
         amount = (
             usage_charges(label, delivery, kwh)
-            + autopay_amount(label, shopper.on_autopay)
+            + autopay_amount(label, bill_number, shopper)
             + one_time_amount(label, bill_number, shopper.claims_credits)
             + carried_credit
         )

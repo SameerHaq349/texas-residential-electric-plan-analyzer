@@ -62,7 +62,12 @@ def extraction_from_facts(facts: dict) -> LabelExtraction:
     for item in facts["other_items"]:
         kind = item["kind"]
         if kind in ("credit_when_on_autopay", "credit_when_on_autopay_and_paperless"):
-            autopay_credit = AutopayCredit(amount_dollars=item["amount_dollars"], label_wording=item["wording"])
+            autopay_credit = AutopayCredit(
+                amount_dollars=item["amount_dollars"],
+                card_required=item.get("card_required", False),
+                first_bill_without_autopay=item.get("first_bill_without_autopay", False),
+                label_wording=item["wording"],
+            )
         elif kind == "fee_when_not_on_autopay":
             no_autopay_fee = NoAutopayFee(amount_dollars=item["amount_dollars"], label_wording=item["wording"])
         elif kind == "card_processing_fee":
