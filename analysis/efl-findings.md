@@ -55,7 +55,8 @@ for what a shopper is billed each month of a term.
 | Base charge above $0 | 44 | 12 providers; $2.00, $4.00, $4.95, $5.00, and $135.00 on 0040 | yes | "Base Charge: $5.00 per billing cycle" |
 | Delivery, numbers printed | 116 | 31 providers | yes | "Oncor Electric Delivery Delivery Charges: $4.06 per billing cycle and 6.8673¢ per kwh" |
 | Delivery, passed through but no numbers printed | 27 | Cirro, Discount Power, Express, Veteran, Southern Federal, Ranchero, Constellation (0121) | yes | "TDU charges passed through as billed" |
-| Delivery inside the plan's own charges | 2 | Texans Choice (0040), TriEagle (0089) | yes | "All delivery charges from your TDU are bundled into your Monthly Base Charge and per kWh rate." |
+| Delivery bundled into the plan's own charges, and the label says so | 1 | Texans Choice (0040) | yes | "All delivery charges from your TDU are bundled into your Monthly Base Charge and per kWh rate." |
+| Delivery never mentioned among the charges, so none is added | 1 | TriEagle (0089) | yes | "Base Charge: Per Month ($) $4.95" and "Energy Charge: Per kWh (¢) All kWh 14.7000¢", and nothing else |
 | Usage credit | 12 | Express (0002, 0031), Spark (0028), Budget Power (0029), Chariot (0037), Constellation (0038, 0141), AP G&E (0074, 0077), Just Energy (0127), Amigo (0131), Tara (0133) | yes | "$125 credit when usage is >= 1,000 kWh in a billing cycle" |
 | Two usage credits that add together | 2 | Constellation (0038, 0141) | yes | "Residential Usage Credit 35.00 ... if usage >= 1000kWh" and "Additional Residential Usage Credit 15.00 ... if usage >= 2000kWh" |
 | Autopay credit | 15 | Octopus (5), Energy Texas (5), Rhythm (5) | yes | "Auto Pay & Paperless Credit: $5.00 per month" |

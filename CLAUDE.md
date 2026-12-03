@@ -24,7 +24,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - `calculation.py`: all the bill math, including the price check the daily job reuses.
 - `db/schema.sql`: the three Postgres tables (`plans`, `plans_for_review`, `delivery_charges`).
 - `daily_job/`: `ptc.py` (export + filter), `download.py` (labels), `prompt.py` + `extract.py`
-  (Claude), `validate.py` (structure checks), `store.py` (Postgres), `run_daily.py` (runs it all).
+  (Claude), `validate.py` (structure checks; label prices against export prices), `store.py`
+  (Postgres), `run_daily.py` (runs it all).
 - `analysis/label_facts/`: one JSON per label, typed in by hand from the label.
 - `analysis/efl-findings.md`: what the labels contain, and the decisions still open.
 - `analysis/validation.csv`: printed vs calculated price for every label.
@@ -38,19 +39,25 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 
 ## Decisions so far (full text at the bottom of `docs/SPEC.md`)
 - A label whose wording and arithmetic disagree fails the price check and goes to a review table.
+- A label whose three printed prices are not the ones the export lists goes to the review table.
+- A label that never mentions delivery charges has none added. We do what the label says.
+- An unhandled case is flagged for a person; then the model, calculation and prompt are extended
+  and every test, eval and validation is re-run.
 - Label delivery numbers are for checking the label only; bills use one current Oncor rate.
 - Shopper defaults: on autopay, credits claimed. Disclaimers in the UI where that changes a plan.
 - English listings only. No label date. Cancellation fee and renewable % come from the export.
 - Label downloads send the client name `Mozilla/5.0 (texas-residential-electric-plan-analyzer)`.
 - Green Mountain is excluded: its label links do not work.
-- Oncor's current rate is the delivery pair on the most labels, and it needs 80% of them.
+- Oncor's current rate is the delivery pair on the most labels; it needs 80% of them and at least 5.
 - The utility whose section of a label is read comes from the plan's export row, never hard-coded.
 
 ## Open, waiting for the owner
-- Compare each label's printed prices with the export's prices? (Not built.)
-- Check each rule's `label_wording` against the PDF's text? (Not built.)
-- A field on `LabelExtraction` for rules that fit no other field? (Not added; it changes the models.)
-- Octopus Octo Simple 14: its English listing links to a Spanish label, which the download rejects.
+- How the extraction flags a rule that fits no field: a list of the label's sentences, or a yes/no
+  flag. The owner is choosing. (Not added; it changes the models.)
+- Check each rule's `label_wording` against the PDF's text? Decide after Step 5. (Not built.)
+- Remembering a person's review decision. The review table is replaced daily, so Octopus Octo
+  Simple 14 (English listing, Spanish label), Spark Sure Saver 12 and any label whose prices differ
+  from the export's would be flagged again every day. Needs a design.
 
 ## For later steps
 - Step 7: the Smart Meter Texas file is a CSV of billing periods, not calendar months. The draft

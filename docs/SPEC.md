@@ -158,3 +158,9 @@ Dated notes from the owner. The text above is never edited; where a note differs
 - A failed label download is tried once more.
 - The Smart Meter Texas file is a CSV whose rows are billing periods, not calendar months.
 - Not taken from the earlier build: credits that replace each other instead of adding, flat-dollar payment fees, and wording on energy tiers. No label has needed them.
+- The daily job compares each label's three printed prices with the three prices Power to Choose lists for the plan. A plan where they differ goes to the review table. This was decided after checking three days of exports against the labels: 140, 142 and 143 of 144 labels printed exactly the export's prices, and each difference was the label being out of date or the label and the export being fetched at different times. The export was never the wrong one.
+- The pair of delivery numbers that sets Oncor's current rate must also be on at least 5 labels.
+- A label that lists only its own base charge and energy charge, and never mentions delivery charges, has no delivery charge added. We do what the label says. (TriEagle Simple Savings 12 is the one such label.)
+- The extraction prompt carries the real wordings labels use for delivery that is passed through without numbers, and is told to decide from what the label means, not from matching those wordings.
+- How unhandled cases are dealt with: the model holds what we handle. A label with something it cannot hold is flagged for a person to review. The model, the calculation and the prompt are then extended to handle that case, and the tests, evals and validations are re-run to confirm the new case works and nothing else broke.
+- A person's review of a plan should happen once. Today the review table is replaced every day and remembers no decision, so the same plans would be flagged again each morning. This needs a design; not built yet.
