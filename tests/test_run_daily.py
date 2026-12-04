@@ -180,6 +180,7 @@ def test_a_stored_plan_is_kept_when_its_label_cannot_be_downloaded():
     [listed] = for_review
     assert listed.ptc_id == "0001.pdf" and listed.stage == ReviewStage.DOWNLOAD
     assert listed.reasons == ["the site is down for maintenance", "the label read on 2026-12-03 is kept"]
+    assert listed.kept_in_plans
 
 
 def test_a_plan_never_stored_goes_to_review_when_its_label_cannot_be_downloaded():
@@ -191,6 +192,7 @@ def test_a_plan_never_stored_goes_to_review_when_its_label_cannot_be_downloaded(
     assert "0001.pdf" not in {plan.ptc_id for plan in plans}
     [held] = for_review
     assert held.reasons == ["the site is down for maintenance"]
+    assert not held.kept_in_plans
 
 
 def test_a_stored_plan_is_not_kept_when_the_export_no_longer_lists_its_prices():
@@ -205,6 +207,7 @@ def test_a_stored_plan_is_not_kept_when_the_export_no_longer_lists_its_prices():
     assert held.stage == ReviewStage.DOWNLOAD
     assert held.reasons[0] == "the site is down for maintenance"
     assert held.reasons[1].startswith("the label read on 2026-12-03 is not kept: at 500 kWh the label prints")
+    assert not held.kept_in_plans
 
 
 def test_kept_labels_do_not_set_the_delivery_charges():

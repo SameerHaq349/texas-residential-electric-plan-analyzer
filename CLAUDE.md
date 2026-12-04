@@ -86,6 +86,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   against today's export row (2026-12-04). It keeps the date its label was read, and is also listed
   in `plans_for_review` with the download error. No limit on how many days. Kept labels do not
   count towards Oncor's current rate.
+- Every table has `record_create_timestamp` (when the row was inserted; every run inserts all rows
+  again). `plans_for_review.kept_in_plans` is true when the plan is also in `plans` from an earlier
+  day's reading of its label.
 
 ## Open, waiting for the owner
 - Check each rule's `label_wording` against the PDF's text? Decide after Step 5. (Not built.)

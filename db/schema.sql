@@ -1,5 +1,7 @@
 -- Postgres tables. Each one holds a pydantic model from models.py.
 -- Nested parts of a model are JSONB columns; they read straight back into the model.
+-- Every table has record_create_timestamp: when the row was inserted. The daily job deletes and
+-- inserts every row on each run, so it is the time of the run that wrote the row.
 
 -- Plans that passed the price check. One row per Power to Choose plan. Model: Plan.
 CREATE TABLE plans (
@@ -15,12 +17,13 @@ CREATE TABLE plans (
     ptc_prices        JSONB       NOT NULL,      -- AveragePrices, cents per kWh
     label             JSONB       NOT NULL,      -- LabelExtraction
     price_check       JSONB       NOT NULL,      -- PriceCheck
-    extracted_at      TIMESTAMPTZ NOT NULL
+    extracted_at      TIMESTAMPTZ NOT NULL,      -- when the label was read; earlier than the row for a kept plan
+    record_create_timestamp TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- Plans the daily job could not store, for a person to review. Model: PlanForReview.
 -- One exception: a plan whose label did not download today and whose earlier reading is kept is in
--- both tables, so a person can see the download failed.
+-- both tables, so a person can see the download failed. kept_in_plans is true for those rows only.
 CREATE TABLE plans_for_review (
     ptc_id            TEXT PRIMARY KEY,
     utility           TEXT        NOT NULL,
@@ -36,7 +39,8 @@ CREATE TABLE plans_for_review (
     reasons           JSONB       NOT NULL,      -- list of plain-language reasons
     label             JSONB,                     -- what was extracted, when it got that far
     price_check       JSONB,
-    created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+    kept_in_plans     BOOLEAN     NOT NULL,      -- true: also in plans, from an earlier day's reading
+    record_create_timestamp TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- The utility's current delivery charges, used for every shopper's bill. Model: DeliveryCharges.
@@ -44,5 +48,5 @@ CREATE TABLE delivery_charges (
     utility           TEXT PRIMARY KEY,
     fixed_dollars     NUMERIC     NOT NULL,
     per_kwh_cents     NUMERIC     NOT NULL,
-    updated_at        TIMESTAMPTZ NOT NULL
+    record_create_timestamp TIMESTAMPTZ NOT NULL DEFAULT now()
 );

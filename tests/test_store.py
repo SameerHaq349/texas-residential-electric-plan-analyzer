@@ -54,13 +54,15 @@ def test_review_items_and_delivery_charges_come_back_identical(db):
         reasons=["At 1000 kWh the label prints 7.8 but the extracted values give 17.76."],
         label=label,
         price_check=check,
+        kept_in_plans=False,
     )
     failed_download = PlanForReview(
         **ptc_row(facts[0]).model_dump(),
         stage=ReviewStage.DOWNLOAD,
-        reasons=["The link did not return a PDF."],
+        reasons=["The link did not return a PDF.", "the label read on 2026-12-02 is kept"],
         label=None,
         price_check=None,
+        kept_in_plans=True,
     )
     replace_all(db, [plan(facts[1])], [failed_check, failed_download], ONCOR, ONCOR_CURRENT)
 
@@ -92,3 +94,27 @@ def test_a_failed_run_changes_nothing(db):
     with pytest.raises(Exception):
         replace_all(db, [duplicate, duplicate], [], ONCOR, ONCOR_CURRENT)  # same ptc_id twice
     assert {p.ptc_id for p in load_plans(db)} == {f["file"] for f in facts[:5]}
+
+
+def test_every_row_is_stamped_with_the_time_it_was_inserted(db):
+    facts = load_facts()
+    held = PlanForReview(
+        **ptc_row(facts[0]).model_dump(),
+        stage=ReviewStage.DOWNLOAD,
+        reasons=["The link did not return a PDF."],
+        label=None,
+        price_check=None,
+        kept_in_plans=False,
+    )
+    replace_all(db, [plan(facts[1])], [held], ONCOR, ONCOR_CURRENT)
+    first = {
+        table: db.execute(f"SELECT record_create_timestamp FROM {table}").fetchone()[0]
+        for table in ("plans", "plans_for_review", "delivery_charges")
+    }
+    assert all(stamp is not None for stamp in first.values())
+    assert first["plans"] > NOW  # the time of the insert, not the time the label was read
+
+    # A later run inserts every row again, so every stamp is the later run's.
+    replace_all(db, [plan(facts[1])], [held], ONCOR, ONCOR_CURRENT)
+    for table, stamp in first.items():
+        assert db.execute(f"SELECT record_create_timestamp FROM {table}").fetchone()[0] > stamp

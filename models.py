@@ -3,7 +3,8 @@
 The same day the owner set the rule for a claimed credit's bill number: claimed as soon as it can be,
 and approved `card_required` and `first_bill_without_autopay` on `AutopayCredit` for the Octopus labels.
 On 2026-12-04 the owner approved `paperless_required` on `AutopayCredit`, for the Energy Texas and
-Rhythm labels, and `on_paperless` on `Shopper`.)
+Rhythm labels, and `on_paperless` on `Shopper`. The same day the owner asked for `kept_in_plans` on
+`PlanForReview`.)
 
 Three models, as the spec asks:
 
@@ -218,10 +219,15 @@ class ReviewStage(StrEnum):
 
 
 class PlanForReview(PtcRow):
-    """A plan the daily job could not store, kept in `plans_for_review` for a person to look at."""
+    """A plan the daily job could not store, kept in `plans_for_review` for a person to look at.
+
+    One exception: when a label cannot be downloaded and the plan's earlier reading is kept, the plan
+    is in `plans` and also here, with `kept_in_plans` true, so a person can see the download failed.
+    """
 
     stage: ReviewStage
     reasons: list[str]
+    kept_in_plans: bool  # True: the plan is also in `plans`, from an earlier day's reading of its label
     label: LabelExtraction | None  # what was extracted, when it got that far
     price_check: PriceCheck | None
 

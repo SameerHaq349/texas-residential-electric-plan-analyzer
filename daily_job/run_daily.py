@@ -108,9 +108,16 @@ def process_plans(
     stored = stored or {}
     for_review = []
 
-    def review(row, stage, reasons, label=None, price_check=None):
+    def review(row, stage, reasons, label=None, price_check=None, kept_in_plans=False):
         for_review.append(
-            PlanForReview(**row.model_dump(), stage=stage, reasons=reasons, label=label, price_check=price_check)
+            PlanForReview(
+                **row.model_dump(),
+                stage=stage,
+                reasons=reasons,
+                label=label,
+                price_check=price_check,
+                kept_in_plans=kept_in_plans,
+            )
         )
 
     now = datetime.now(timezone.utc)
@@ -156,7 +163,8 @@ def process_plans(
                 review(row, ReviewStage.VALIDATION, price_check_problems(check), label, check)
         elif check.passed:
             plans.append(Plan(**row.model_dump(), label=label, price_check=check, extracted_at=read_at))
-            review(row, ReviewStage.DOWNLOAD, [download_error, f"the label read on {read_on(read_at)} is kept"])
+            reason = f"the label read on {read_on(read_at)} is kept"
+            review(row, ReviewStage.DOWNLOAD, [download_error, reason], kept_in_plans=True)
         else:
             reason = f"the label read on {read_on(read_at)} is not kept: " + "; ".join(price_check_problems(check))
             review(row, ReviewStage.DOWNLOAD, [download_error, reason], label, check)
@@ -189,9 +197,9 @@ def main() -> None:
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         replace_all(conn, plans, for_review, ONCOR, delivery)
 
-    kept = {plan.ptc_id for plan in plans} & {item.ptc_id for item in for_review}
+    kept = sum(item.kept_in_plans for item in for_review)
     print(f"Stored: {len(plans)} plans, {len(for_review)} for review.")
-    print(f"Of the stored plans, {len(kept)} are kept from an earlier day because their label did not download.")
+    print(f"Of the stored plans, {kept} are kept from an earlier day because their label did not download.")
     print(f"Oncor delivery charges: ${delivery.fixed_dollars} per bill + {delivery.per_kwh_cents}¢ per kWh")
     for item in for_review:
         print(f"  REVIEW ({item.stage}) {item.provider} / {item.plan_name}: {'; '.join(item.reasons)}")

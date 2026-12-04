@@ -1,7 +1,5 @@
 """Write the daily job's results to Postgres, and read them back as the same models."""
 
-from datetime import datetime, timezone
-
 import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
@@ -22,7 +20,7 @@ PTC_COLUMNS = (
     "ptc_prices",
 )
 PLAN_COLUMNS = PTC_COLUMNS + ("label", "price_check", "extracted_at")
-REVIEW_COLUMNS = PTC_COLUMNS + ("stage", "reasons", "label", "price_check")
+REVIEW_COLUMNS = PTC_COLUMNS + ("stage", "reasons", "label", "price_check", "kept_in_plans")
 
 
 def _insert(conn: psycopg.Connection, table: str, columns: tuple[str, ...], model) -> None:
@@ -43,6 +41,7 @@ def replace_all(
     """Replace yesterday's results with today's, all or nothing.
 
     Everything happens in one transaction: if any insert fails, yesterday's rows stay as they were.
+    Postgres stamps each row with the time it was inserted (record_create_timestamp).
     """
     if not plans:
         raise ValueError("No plan passed today. Yesterday's plans are kept.")
@@ -53,16 +52,10 @@ def replace_all(
             _insert(conn, "plans", PLAN_COLUMNS, plan)
         for item in for_review:
             _insert(conn, "plans_for_review", REVIEW_COLUMNS, item)
+        conn.execute("DELETE FROM delivery_charges WHERE utility = %s", (utility,))
         conn.execute(
-            """
-            INSERT INTO delivery_charges (utility, fixed_dollars, per_kwh_cents, updated_at)
-            VALUES (%s, %s, %s, %s)
-            ON CONFLICT (utility) DO UPDATE
-            SET fixed_dollars = EXCLUDED.fixed_dollars,
-                per_kwh_cents = EXCLUDED.per_kwh_cents,
-                updated_at = EXCLUDED.updated_at
-            """,
-            (utility, delivery.fixed_dollars, delivery.per_kwh_cents, datetime.now(timezone.utc)),
+            "INSERT INTO delivery_charges (utility, fixed_dollars, per_kwh_cents) VALUES (%s, %s, %s)",
+            (utility, delivery.fixed_dollars, delivery.per_kwh_cents),
         )
 
 
