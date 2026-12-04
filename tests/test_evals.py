@@ -273,6 +273,25 @@ def test_a_run_is_scored_field_by_field_against_the_evals(tmp_path):
     assert "- 0002: no answer" in results
 
 
+def test_a_run_made_before_a_field_was_added_is_listed_but_not_scored(tmp_path):
+    from evals.run_evals import MadeWithAnOlderModel, score_run, write_results
+
+    expected, runs = tmp_path / "expected", tmp_path / "runs"
+    folder = runs / "claude-haiku-5-5_medium_abc12345_run1"
+    expected.mkdir()
+    folder.mkdir(parents=True)
+    (expected / "0000.json").write_text(json.dumps(label("0000").model_dump(mode="json")))
+    old_answer = label("0000").model_dump(mode="json")
+    del old_answer["requires_paperless"]  # as if the model had no such field when the run was made
+    (folder / "0000.json").write_text(json.dumps({"label": old_answer, "error": None, "tokens": None}))
+
+    with pytest.raises(MadeWithAnOlderModel):
+        score_run(folder, expected)
+    results = write_results(runs, expected)
+    assert "## claude-haiku-5-5, effort medium, prompt `abc12345`, run 1" in results
+    assert "not scored here" in results
+
+
 def test_the_prompt_id_changes_when_the_prompt_changes(monkeypatch):
     import evals.run_evals as run_evals
 

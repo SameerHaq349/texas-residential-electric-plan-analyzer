@@ -37,7 +37,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   the model), `readings/` (their answers), `compare.py` (compares them), `expected/` (the evals:
   labels all three agree on, or the owner settled), `settled.json` (the owner's answers where the
   readers differed), `report.md` (where they differ), `run_evals.py` (Step 5: runs the pipeline's
-  extraction on every eval and scores it), `runs/` (its saved answers), `results.md` (the scores).
+  extraction on every eval and scores it), `runs/` (its saved answers), `results.md` (the scores;
+  a run made before a field was added to the model is listed there without scores).
 - `analysis/label_facts/`: one JSON per label, typed in by hand from the label.
 - `analysis/efl-findings.md`: what the labels contain, and the decisions still open.
 - `analysis/validation.csv`: printed vs calculated price for every label.

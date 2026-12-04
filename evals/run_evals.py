@@ -11,7 +11,9 @@ fields only, the same comparison that built the evals (evals/compare.py).
 
 Answers are saved under evals/runs/<model>_<effort>_<prompt id>/. The prompt id changes whenever
 the prompt or the model's field descriptions change, so a run made with an older prompt is kept
-for comparison and never mixed with a newer one. Only missing answers are asked for. `run=2`
+for comparison and never mixed with a newer one. A run made before a field was added to the model
+cannot be scored again (its answers no longer fit the model): the results list it as such, and its
+scores stay in the git history of evals/results.md. Only missing answers are asked for. `run=2`
 repeats a run into its own folder, to see whether the model gives the same answers each time.
 This calls the Anthropic API and costs money. The scores are written to evals/results.md.
 """
@@ -23,6 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from dotenv import load_dotenv
+from pydantic import ValidationError
 
 from analysis.validate_labels import ONCOR_CURRENT
 from calculation import check_prices
@@ -36,6 +39,10 @@ from models import LabelExtraction
 HERE = Path(__file__).parent
 RUNS_DIR = HERE / "runs"
 RESULTS = HERE / "results.md"
+
+
+class MadeWithAnOlderModel(Exception):
+    """A run's saved answers do not fit the model as it is now, so the run cannot be scored."""
 
 
 def prompt_id() -> str:
@@ -77,6 +84,7 @@ def score_run(folder: Path, expected_dir: Path = EXPECTED_DIR) -> dict:
 
     Returns {"labels": how many were scored, "wrong": {label: {field: {"expected":, "got":}}},
     "failed": {label: reason}, "price_check_failed": [labels], "cost": dollars}.
+    Raises MadeWithAnOlderModel when a saved answer does not fit the model as it is now.
     """
     model = folder.name.split("_")[0]
     result = {"labels": 0, "wrong": {}, "failed": {}, "price_check_failed": [], "cost": 0.0}
@@ -91,7 +99,10 @@ def score_run(folder: Path, expected_dir: Path = EXPECTED_DIR) -> dict:
             result["failed"][label] = saved["error"]
             continue
         result["cost"] += cost_dollars(model, saved["tokens"]) if saved["tokens"] else 0.0
-        got_label = LabelExtraction(**saved["label"])
+        try:
+            got_label = LabelExtraction(**saved["label"])
+        except ValidationError as error:
+            raise MadeWithAnOlderModel(f"{folder.name}: the answer for {label} does not fit the model") from error
         expected, got = concrete(LabelExtraction(**json.loads(expected_path.read_text()))), concrete(got_label)
         fields = differing_fields([expected, got])
         if fields:
@@ -108,10 +119,21 @@ def write_results(runs_dir: Path = RUNS_DIR, expected_dir: Path = EXPECTED_DIR) 
     lines = ["# Extraction eval results", "", "Written by `uv run python -m evals.run_evals`. Do not edit by hand.", ""]
     lines.append(f"The prompt in the code now has the id `{prompt_id()}`.")
     for folder in sorted(path for path in runs_dir.glob("*") if path.is_dir()):
-        score = score_run(folder, expected_dir)
+        model, effort, prompt, run = folder.name.split("_")
+        heading = f"## {model}, effort {effort}, prompt `{prompt}`, {run.replace('run', 'run ')}"
+        try:
+            score = score_run(folder, expected_dir)
+        except MadeWithAnOlderModel:
+            lines += [
+                "",
+                heading,
+                "",
+                "- Made before a field was added to the model. Its answers no longer fit the model, so it is "
+                "not scored here. Its scores are in this file's git history.",
+            ]
+            continue
         if not score["labels"]:
             continue
-        model, effort, prompt, run = folder.name.split("_")
         right = score["labels"] - len(score["wrong"]) - len(score["failed"])
         per_field: dict[str, list[str]] = {}
         for label, fields in score["wrong"].items():
@@ -119,7 +141,7 @@ def write_results(runs_dir: Path = RUNS_DIR, expected_dir: Path = EXPECTED_DIR) 
                 per_field.setdefault(field, []).append(label)
         lines += [
             "",
-            f"## {model}, effort {effort}, prompt `{prompt}`, {run.replace('run', 'run ')}",
+            heading,
             "",
             f"- Labels scored: {score['labels']}",
             f"- Every concrete field right: {right}",
