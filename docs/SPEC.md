@@ -184,3 +184,7 @@ Dated notes from the owner. The text above is never edited; where a note differs
 - The delivery treatment is decided by the model's judgement of what the label means. The prompt explains each treatment well enough to tell them apart; it is not a list of phrases to match.
 - An eval is a fixed pair: a label PDF saved in `evals/pdfs/` and the model for that PDF. The evals are only ever run against those saved PDFs. A label downloaded by the daily job is a different file, so a live run is not compared with the evals; it is judged by the job's own checks (the flag, the export prices, the price check).
 - From here on, every change the owner has approved is committed when it is approved, one commit per change. Nothing had been committed during the first two days, so the history up to this point was rebuilt from the session transcript (`docs/CHANGELOG.md`). Nothing is pushed unless the owner says so.
+
+**2026-12-04**
+
+- Everything committed so far is pushed to GitHub, and from here on every commit is pushed when it is made. This replaces "nothing is pushed unless the owner says so" from the day before.

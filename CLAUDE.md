@@ -16,7 +16,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   pass, explain what was built and why in plain words, then stop for review.
 - Commit after every change the owner has approved (decided 2026-12-03): one commit per change,
   with a message that says what changed and why. A change not yet approved stays uncommitted.
-  Never push unless told to.
+  Push to GitHub (`origin`, branch `v1`) after every commit (decided 2026-12-04). The repository
+  is public, so everything committed is published.
 - Never read or print `.env`. Never commit `.env` or any personal usage file.
 - Explain every change in plain words. The owner wants to understand each one.
 - Keep it simple. No features, config or abstractions the spec does not ask for.
