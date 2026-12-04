@@ -1,0 +1,35 @@
+{
+  "file": "0037.pdf",
+  "provider": "Chariot Energy",
+  "plan": "GridPlus 12",
+  "term_months": 12,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 19.7,
+    "1000": 6.8,
+    "2000": 12.9
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 12.07
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [
+    {
+      "min_kwh": 1000,
+      "amount_dollars": 125.0,
+      "wording": "Chariot Energy Residential Usage Credit $125 per billing cycle when usage >=1000 kWh"
+    }
+  ],
+  "other_items": [],
+  "requirements": [],
+  "notes": "Minimum Usage Charge line reads N/A."
+}

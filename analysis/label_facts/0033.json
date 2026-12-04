@@ -1,0 +1,46 @@
+{
+  "file": "0033.pdf",
+  "provider": "SmartEnergy",
+  "plan": "SmartGreen 12",
+  "term_months": 12,
+  "label_date": "2026-11-06",
+  "printed_avg_price_cents": {
+    "500": 14.7,
+    "1000": 13.8,
+    "2000": 13.3
+  },
+  "base_charge_dollars": 4.95,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 6.0
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [
+    {
+      "kind": "one_time_credit_customer_must_claim",
+      "amount_dollars": 100.0,
+      "when": "first bill after the customer contacts SmartEnergy by phone or email to claim it",
+      "bill_number": 1,
+      "included_in_printed_prices": false,
+      "wording": "The total bill credit that can be received during the contract term is $200.00. A $100 credit will reflect on the first bill after you contact SmartEnergy by phone or email to claim the rebate."
+    },
+    {
+      "kind": "one_time_credit_customer_must_claim",
+      "amount_dollars": 100.0,
+      "when": "after 6 months, once the redemption form is received",
+      "bill_number": 7,
+      "included_in_printed_prices": false,
+      "wording": "The second $100 credit will be applied after 6 months and the redemption form is received by SmartEnergy."
+    }
+  ],
+  "requirements": [],
+  "notes": "Credits are forfeited if the account is past due when claimed, the contract is ended early, or the plan is changed before a credit is applied. A credit bigger than the bill carries over to the next bill."
+}

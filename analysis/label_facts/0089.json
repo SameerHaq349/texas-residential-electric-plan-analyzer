@@ -1,0 +1,29 @@
+{
+  "file": "0089.pdf",
+  "provider": "TriEagle Energy",
+  "plan": "TriEagle Energy Simple Savings 12",
+  "term_months": 12,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 15.7,
+    "1000": 15.2,
+    "2000": 14.9
+  },
+  "base_charge_dollars": 4.95,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 14.7
+    }
+  ],
+  "delivery": {
+    "treatment": "bundled_into_plan_charges",
+    "fixed_dollars": 0.0,
+    "per_kwh_cents": 0.0
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": "The label lists only a base charge and an energy charge ('All kWh 14.7000 cents'). It has no delivery lines and no sentence about delivery being passed through. $4.95 + 14.7 cents per kWh alone reproduces all three printed prices, so delivery is inside the energy charge."
+}

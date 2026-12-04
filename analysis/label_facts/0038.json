@@ -1,0 +1,40 @@
+{
+  "file": "0038.pdf",
+  "provider": "Constellation",
+  "plan": "36 Month Residential Fixed Rate with Usage Bill Credit",
+  "term_months": 36,
+  "label_date": "2026-11-25",
+  "printed_avg_price_cents": {
+    "500": 17.8,
+    "1000": 13.9,
+    "2000": 14.7
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 10.12
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [
+    {
+      "min_kwh": 1000,
+      "amount_dollars": 35.0,
+      "wording": "Residential Usage Credit 35.00 $ per bill month if usage >= 1000kWh"
+    },
+    {
+      "min_kwh": 2000,
+      "amount_dollars": 15.0,
+      "wording": "Additional Residential Usage Credit 15.00 $ per bill month if usage >= 2000kWh"
+    }
+  ],
+  "other_items": [],
+  "requirements": [],
+  "notes": "The two credits add together: at 2,000 kWh the printed price needs $35 + $15 = $50 off. No base charge line. Minimum Usage Fee line is $0."
+}

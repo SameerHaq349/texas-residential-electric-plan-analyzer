@@ -1,0 +1,31 @@
+{
+  "file": "0064.pdf",
+  "provider": "Think Energy",
+  "plan": "Think Basic 3",
+  "term_months": 3,
+  "label_date": "2026-10-15",
+  "printed_avg_price_cents": {
+    "500": 11.1,
+    "1000": 10.2,
+    "2000": 9.7
+  },
+  "base_charge_dollars": 4.95,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 2.43
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [
+    "autopay (label: 'this plan requires your authorization and continued enablement for automatic payments')"
+  ],
+  "notes": "Label mentions a $29.95 product change fee 'if you wish to adjust your plan rate' (not a recurring charge)."
+}

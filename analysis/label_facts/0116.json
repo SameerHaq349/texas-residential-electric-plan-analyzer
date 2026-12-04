@@ -1,0 +1,31 @@
+{
+  "file": "0116.pdf",
+  "provider": "Gexa Energy",
+  "plan": "Gexa Eco Choice 3",
+  "term_months": 3,
+  "label_date": "2026-10-30",
+  "printed_avg_price_cents": {
+    "500": 10.5,
+    "1000": 10.1,
+    "2000": 9.9
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 2.87
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [
+    "paperless product (label: failure to keep a valid email 'may subject customer to certain fees as further described in the Terms of Service'; no amount on the label)"
+  ],
+  "notes": "No base charge line on the label."
+}

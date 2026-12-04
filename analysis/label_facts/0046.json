@@ -1,0 +1,31 @@
+{
+  "file": "0046.pdf",
+  "provider": "Frontier Utilities",
+  "plan": "Frontier Power Saver 6",
+  "term_months": 6,
+  "label_date": "2026-11-07",
+  "printed_avg_price_cents": {
+    "500": 11.4,
+    "1000": 11.0,
+    "2000": 10.8
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 3.77
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [
+    "paperless product (label: failure to keep a valid email 'may subject customer to certain fees as further described in the Terms of Service'; no amount on the label)"
+  ],
+  "notes": "No base charge line on the label."
+}

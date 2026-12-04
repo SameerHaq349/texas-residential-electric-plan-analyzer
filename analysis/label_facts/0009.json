@@ -1,0 +1,29 @@
+{
+  "file": "0009.pdf",
+  "provider": "Abundance Energy",
+  "plan": "Confident Renter 6",
+  "term_months": 6,
+  "label_date": "2026-11-16",
+  "printed_avg_price_cents": {
+    "500": 12.4,
+    "1000": 12.0,
+    "2000": 11.8
+  },
+  "base_charge_dollars": 0.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 4.7
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": ""
+}

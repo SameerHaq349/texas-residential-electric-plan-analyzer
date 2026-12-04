@@ -1,0 +1,29 @@
+{
+  "file": "0084.pdf",
+  "provider": "Payless Power",
+  "plan": "PTC 12 MONTH - POSTPAID",
+  "term_months": 12,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 15.2,
+    "1000": 14.8,
+    "2000": 14.6
+  },
+  "base_charge_dollars": 0.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 7.5
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": "Label is headed only 'PTC n MONTH - POSTPAID'; the provider (Young Energy LLC d/b/a Payless Power) appears in the footer. It says 'The price may change at the sole discretion of Payless Power' although the product type is Fixed Price."
+}

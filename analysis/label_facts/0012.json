@@ -1,0 +1,29 @@
+{
+  "file": "0012.pdf",
+  "provider": "Abundance Energy",
+  "plan": "Straight Forward 24",
+  "term_months": 24,
+  "label_date": "2026-11-16",
+  "printed_avg_price_cents": {
+    "500": 14.4,
+    "1000": 13.5,
+    "2000": 13.0
+  },
+  "base_charge_dollars": 5.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 5.69
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": ""
+}

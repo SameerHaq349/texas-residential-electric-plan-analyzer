@@ -1,0 +1,29 @@
+{
+  "file": "0121.pdf",
+  "provider": "Constellation",
+  "plan": "7 Month Residential Fixed Rate",
+  "term_months": 7,
+  "label_date": "2026-11-25",
+  "printed_avg_price_cents": {
+    "500": 13.3,
+    "1000": 12.9,
+    "2000": 12.7
+  },
+  "base_charge_dollars": 0.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 5.62
+    }
+  ],
+  "delivery": {
+    "treatment": "passed_through_no_numbers_printed",
+    "fixed_dollars": null,
+    "per_kwh_cents": null
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": "Components are written as a sentence, not a table. Delivery is described as 'the applicable TDU tariff as established by the PUCT' with no numbers. 'A Minimum Usage Fee of $ 0 will apply if usage is less than or equal to 999 kWh' is a fee of zero."
+}

@@ -1,0 +1,39 @@
+{
+  "file": "0004.pdf",
+  "provider": "Direct Energy",
+  "plan": "Auto Pay Texas 7",
+  "term_months": 7,
+  "label_date": "2026-11-13",
+  "printed_avg_price_cents": {
+    "500": 13.7,
+    "1000": 12.8,
+    "2000": 12.3
+  },
+  "base_charge_dollars": 4.95,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 5.0321
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [
+    {
+      "kind": "fee_when_not_on_autopay",
+      "amount_dollars": 5.0,
+      "per": "billing cycle",
+      "wording": "Other fees include Autopay Breakage Fee: $5.00 per billing cycle if automatic payment is not successful or customer opts out of autopayment."
+    }
+  ],
+  "requirements": [
+    "autopay (label: 'requires enrollment in automatic payments')",
+    "web enrollment only"
+  ],
+  "notes": "Label says the average price per kWh includes the PUC Assessment; no rate is given for it."
+}

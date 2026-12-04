@@ -1,0 +1,31 @@
+{
+  "file": "0043.pdf",
+  "provider": "Varsity Energy",
+  "plan": "TOUCHDOWN 12",
+  "term_months": 12,
+  "label_date": "2026-11-16",
+  "printed_avg_price_cents": {
+    "500": 12.5,
+    "1000": 12.1,
+    "2000": 11.9
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 4.8
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [
+    "autopay and electronic documents (label: 'requires enrollment in electronic document delivery and auto-payment')"
+  ],
+  "notes": ""
+}

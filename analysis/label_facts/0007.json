@@ -1,0 +1,29 @@
+{
+  "file": "0007.pdf",
+  "provider": "Cirro Energy",
+  "plan": "Smart Simple 13",
+  "term_months": 13,
+  "label_date": "2026-11-13",
+  "printed_avg_price_cents": {
+    "500": 13.5,
+    "1000": 13.1,
+    "2000": 12.8
+  },
+  "base_charge_dollars": 0.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 5.7796
+    }
+  ],
+  "delivery": {
+    "treatment": "passed_through_no_numbers_printed",
+    "fixed_dollars": null,
+    "per_kwh_cents": null
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": ""
+}
