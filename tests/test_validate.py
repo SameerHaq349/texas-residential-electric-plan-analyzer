@@ -1,7 +1,14 @@
 """The checks on an extraction that need no arithmetic."""
 
 from analysis.validate_labels import extraction_from_facts, load_facts
-from daily_job.validate import export_price_problems, flag_problems, structure_problems
+from daily_job.validate import (
+    export_price_problems,
+    flag_problems,
+    label_text,
+    quoted_wordings,
+    structure_problems,
+    wording_problems,
+)
 from models import AveragePrices, DeliveryTreatment, EnergyTier, OneTimeCredit, PtcRow, UsageCredit
 
 
@@ -119,3 +126,51 @@ def test_amounts_thresholds_and_bill_numbers_must_make_sense():
     ]
     problems = structure_problems(label, row_for(label))
     assert len(problems) == 3
+
+
+# --- the wording check ----------------------------------------------------------------------------
+
+
+def with_one_credit(wording: str):
+    label = a_label()
+    label.usage_credits = [UsageCredit(min_kwh=1000, amount_dollars=100, label_wording=wording)]
+    return label
+
+
+LABEL_TEXT = """Electricity Facts Label
+Usage Credit: A $100.00 bill credit applies when
+usage  is 1,000 kWh or more in a billing cycle."""
+
+
+def test_a_quoted_wording_is_found_whatever_the_spacing_and_line_breaks():
+    label = with_one_credit("A $100.00 bill credit applies when usage is 1,000 kWh or more in a billing cycle.")
+    assert wording_problems(label, LABEL_TEXT) == []
+    # Words the PDF's text runs together are still found.
+    assert wording_problems(label, LABEL_TEXT.replace("bill credit", "billcredit")) == []
+
+
+def test_a_wording_that_is_not_in_the_label_is_a_problem():
+    reworded = "A $100 bill credit applies when usage is 1,000 kWh or more."
+    assert wording_problems(with_one_credit(reworded), LABEL_TEXT) == [
+        f'the wording quoted for the usage credit is not in the label\'s text: "{reworded}"'
+    ]
+    # Two parts of the label joined into one quote are not the label's words either.
+    joined = "Usage Credit: usage is 1,000 kWh or more in a billing cycle."
+    assert len(wording_problems(with_one_credit(joined), LABEL_TEXT)) == 1
+
+
+def test_a_rule_that_quotes_nothing_is_a_problem():
+    assert wording_problems(with_one_credit("  "), LABEL_TEXT) == ["the usage credit quotes no wording from the label"]
+
+
+def test_a_label_with_no_rules_has_nothing_to_check():
+    label = a_label()
+    label.usage_credits = []
+    assert quoted_wordings(label) == []
+    assert wording_problems(label, "") == []
+
+
+def test_a_file_that_is_not_a_readable_pdf_has_no_text():
+    assert label_text(b"not a PDF") == ""
+    wording = "A $100.00 bill credit applies."
+    assert len(wording_problems(with_one_credit(wording), label_text(b"not a PDF"))) == 1

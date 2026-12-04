@@ -9,9 +9,11 @@
                   or does not make sense on its own                   (validate.py)
 5.                check the label's printed prices are the ones
                   Power to Choose lists                               (validate.py)
-6. Work out Oncor's current delivery charges from today's labels
-7. Price check: recalculate each label's three printed prices         (calculation.py)
-8. Replace yesterday's plans in Postgres with today's, and add
+6.                check the label's words that each rule quotes are
+                  in the text of the PDF                              (validate.py)
+7. Work out Oncor's current delivery charges from today's labels
+8. Price check: recalculate each label's three printed prices         (calculation.py)
+9. Replace yesterday's plans in Postgres with today's, and add
    today's plans for review to the review table                       (store.py)
 
 A plan that fails at any point goes to the review table with the reason, and the job carries on
@@ -20,7 +22,8 @@ with the next plan.
 When a label cannot be downloaded (decided 2026-12-04): if the plan is already stored from an
 earlier day, that day's reading of its label stands in for today's and goes through the same
 checks against today's export row. If it passes, the plan stays stored with the date its label was
-read, and it is also listed in the review table so a person can see the download failed.
+read, and it is also listed in the review table so a person can see the download failed. Its quoted
+wording is not checked again: there is no PDF to check it against.
 """
 
 import os
@@ -37,7 +40,13 @@ from daily_job.download import DownloadError, label_downloader
 from daily_job.extract import ExtractionError, extract_label, make_client
 from daily_job.ptc import ONCOR, download_export, read_export
 from daily_job.store import load_stored_plans, replace_all
-from daily_job.validate import export_price_problems, flag_problems, structure_problems
+from daily_job.validate import (
+    export_price_problems,
+    flag_problems,
+    label_text,
+    structure_problems,
+    wording_problems,
+)
 from models import (
     DeliveryCharges,
     DeliveryTreatment,
@@ -101,11 +110,12 @@ def process_plans(
     download: Callable[[str], bytes],
     extract: Callable[[bytes, str], LabelExtraction],
     stored: dict[str, Plan] | None = None,
+    read_text: Callable[[bytes], str] = label_text,
 ) -> tuple[list[Plan], list[PlanForReview], DeliveryCharges]:
-    """Steps 2 to 7 for every plan. Returns the plans that passed, the ones for review, and the
-    delivery charges used. `download(url)` and `extract(pdf, utility)` are passed in so tests can
-    replace them. `stored` is the plans already in Postgres, by id: the fallback for a plan whose
-    label cannot be downloaded today."""
+    """Steps 2 to 8 for every plan. Returns the plans that passed, the ones for review, and the
+    delivery charges used. `download(url)`, `extract(pdf, utility)` and `read_text(pdf)` are passed
+    in so tests can replace them. `stored` is the plans already in Postgres, by id: the fallback
+    for a plan whose label cannot be downloaded today."""
     stored = stored or {}
     for_review = []
 
@@ -146,6 +156,7 @@ def process_plans(
             review(row, ReviewStage.EXTRACTION, [str(error)])
             continue
         problems = flag_problems(label) + structure_problems(label, row) + export_price_problems(label, row)
+        problems += wording_problems(label, read_text(pdf))
         if problems:
             review(row, ReviewStage.VALIDATION, problems, label)
             continue

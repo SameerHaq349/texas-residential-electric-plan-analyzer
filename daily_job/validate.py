@@ -4,9 +4,15 @@ The price check (calculation.check_prices) is the main validation. These checks 
 - structure_problems: values that make no sense on their own, or that would make the price check
   meaningless;
 - export_price_problems: the label's three printed prices against the ones Power to Choose lists;
-- flag_problems: the extraction itself said a person should look at the label.
+- flag_problems: the extraction itself said a person should look at the label;
+- wording_problems: the label's words that each rule quotes, against the text inside the PDF.
 Each problem is a plain sentence, stored with the plan in the review table.
 """
+
+import io
+import re
+
+from pypdf import PdfReader
 
 from models import DeliveryTreatment, LabelExtraction, PtcRow
 
@@ -99,6 +105,51 @@ def export_price_problems(label: LabelExtraction, row: PtcRow) -> list[str]:
         for kwh, printed, listed in levels
         if abs(printed - listed) > 0.001
     ]
+
+
+def label_text(pdf: bytes) -> str:
+    """The text inside a label's PDF. Only the wording check uses it: Claude is sent the PDF itself.
+    A PDF whose text cannot be read gives no text, so any wording quoted from it fails the check."""
+    try:
+        return " ".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(pdf)).pages)
+    except Exception:  # a damaged file makes the PDF reader fail in many different ways
+        return ""
+
+
+def quoted_wordings(label: LabelExtraction) -> list[tuple[str, str]]:
+    """Every rule on the label beyond the basic charges: (the kind of rule, the label's words it quotes)."""
+    quoted = [("usage credit", c.label_wording) for c in label.usage_credits]
+    quoted += [("one-time fee", f.label_wording) for f in label.one_time_fees]
+    quoted += [("one-time credit", c.label_wording) for c in label.one_time_credits]
+    single_rules = [
+        ("minimum usage fee", label.minimum_usage_fee),
+        ("autopay credit", label.autopay_credit),
+        ("no-autopay fee", label.no_autopay_fee),
+        ("card fee", label.card_fee),
+    ]
+    return quoted + [(name, rule.label_wording) for name, rule in single_rules if rule]
+
+
+def wording_problems(label: LabelExtraction, text: str) -> list[str]:
+    """One sentence for each rule whose quoted wording is not in the label's text.
+
+    Every rule beyond the basic charges quotes the label's own words for it. Words that are not in
+    the label mean the rule was made up, reworded or pieced together from separate places, so a
+    person looks at the plan. Spaces and line breaks are ignored, because the text inside a PDF
+    breaks lines and spaces words differently from the page. Every other character has to match."""
+    label_characters = _without_spaces(text)
+    problems = []
+    for name, wording in quoted_wordings(label):
+        quoted = _without_spaces(wording)
+        if not quoted:
+            problems.append(f"the {name} quotes no wording from the label")
+        elif quoted not in label_characters:
+            problems.append(f'the wording quoted for the {name} is not in the label\'s text: "{wording}"')
+    return problems
+
+
+def _without_spaces(text: str) -> str:
+    return re.sub(r"\s+", "", text)
 
 
 def _tier_problems(label: LabelExtraction) -> list[str]:
