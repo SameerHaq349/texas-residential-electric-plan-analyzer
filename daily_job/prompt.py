@@ -146,7 +146,9 @@ bills get the credit and the fee, so it is not a reason to flag. \
 no_autopay_fee is money added to each bill when the customer is not on automatic payments \
 ("You will incur a fee of $5.00 per billing period if you are not enrolled in Autopay", \
 "Autopay Breakage Fee: $5.00 per billing cycle if automatic payment is not successful or customer \
-opts out").
+opts out"). Record this fee even when the plan requires autopay, and even when the sentence also \
+mentions a payment that fails or sits in a list of "other fees": it is what a customer who is not \
+on autopay pays every bill, so it is not one of the fees to leave out.
 
 one_time_fees. A fee charged once during the contract and required by the plan, such as a set-up \
 fee at enrollment ("One-time GoodBundle set up and carbon offset purchase: $49.99"). \
@@ -170,7 +172,10 @@ transaction"). Store 2 for 2%.
 requires_autopay and requires_paperless. True only when the label says the plan itself requires \
 automatic payments, or paperless billing or electronic delivery of documents ("Autopay required", \
 "requires enrollment in electronic document delivery and auto-payment", "paperless product"). A \
-credit for choosing autopay does not make autopay a requirement.
+label that states documents come electronically, with no paper option, is requiring it: "You will \
+receive all contract documents and all other written communications from us via e-mail, text \
+message or other electronic means" makes requires_paperless true. A credit for choosing autopay \
+does not make autopay a requirement.
 
 # Flagging a label for a person
 
@@ -199,14 +204,17 @@ flag_reason. One or two plain sentences saying why, and where on the label. null
 false.
 
 Most labels need no flag. Do not flag a label because its layout is unusual when every rule fits a \
-field, or for anything listed under "What to leave out" below. Do not flag because the printed \
-average prices seem not to match your values: the program's price check handles that.
+field, or for anything listed under "What to leave out" below. Printed average prices that seem \
+not to match your values are never a reason to flag, alone or alongside another reason: the \
+program's price check finds that and sends the label to a person. Apply the standard rules for \
+thresholds as written; a threshold the rules settle is not an ambiguity.
 
 # What to leave out
 
 These appear on labels and do not belong in any field:
 - Early termination or cancellation fees, deposits, late payment fees, disconnection and \
-reconnection fees, returned payment fees, and other fees that depend on something going wrong.
+reconnection fees, returned payment fees, and other fees that depend on something going wrong. \
+(A fee per bill for not being on autopay is not one of these: it is no_autopay_fee.)
 - Taxes, and statements such as "The average price per kWh includes the PUC Assessment" or "does \
 not include state and local sales tax" that give no rate.
 - Optional extras the customer can decline ("JustGreen charge", bundled home-protection services \
