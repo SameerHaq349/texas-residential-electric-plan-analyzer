@@ -243,7 +243,7 @@ def test_a_run_is_scored_field_by_field_against_the_evals(tmp_path):
     from evals.run_evals import score_run, write_results
 
     expected, runs = tmp_path / "expected", tmp_path / "runs"
-    folder = runs / "claude-haiku-5-5_medium_abc12345"
+    folder = runs / "claude-haiku-5-5_medium_abc12345_run1"
     expected.mkdir()
     folder.mkdir(parents=True)
     tokens = {"input": 1_000_000, "output": 0, "cache_write": 0, "cache_read": 0}
@@ -267,7 +267,7 @@ def test_a_run_is_scored_field_by_field_against_the_evals(tmp_path):
     assert score["cost"] == pytest.approx(0.20)  # two answers of a million input tokens at $0.10
 
     results = write_results(runs, expected)
-    assert "## claude-haiku-5-5, effort medium, prompt `abc12345`" in results
+    assert "## claude-haiku-5-5, effort medium, prompt `abc12345`, run 1" in results
     assert "- Every concrete field right: 1" in results
     assert "- `flagged`: 1 (0001)" in results
     assert "- 0002: no answer" in results

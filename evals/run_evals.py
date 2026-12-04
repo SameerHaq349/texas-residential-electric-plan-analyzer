@@ -2,6 +2,7 @@
 
     uv run python -m evals.run_evals claude-haiku-5-5 medium           every eval label
     uv run python -m evals.run_evals claude-haiku-5-5 medium 0028 0091  only these labels
+    uv run python -m evals.run_evals claude-haiku-5-5 medium run=2      the same again, kept apart
     uv run python -m evals.run_evals                                    no API call: score what is saved
 
 The extraction is the daily job's: the same prompt, the same request, with the model and effort
@@ -10,7 +11,8 @@ fields only, the same comparison that built the evals (evals/compare.py).
 
 Answers are saved under evals/runs/<model>_<effort>_<prompt id>/. The prompt id changes whenever
 the prompt or the model's field descriptions change, so a run made with an older prompt is kept
-for comparison and never mixed with a newer one. Only missing answers are asked for.
+for comparison and never mixed with a newer one. Only missing answers are asked for. `run=2`
+repeats a run into its own folder, to see whether the model gives the same answers each time.
 This calls the Anthropic API and costs money. The scores are written to evals/results.md.
 """
 
@@ -42,8 +44,8 @@ def prompt_id() -> str:
     return hashlib.sha256(shown.encode()).hexdigest()[:8]
 
 
-def run_dir(model: str, effort: str) -> Path:
-    return RUNS_DIR / f"{model}_{effort}_{prompt_id()}"
+def run_dir(model: str, effort: str, run: int = 1) -> Path:
+    return RUNS_DIR / f"{model}_{effort}_{prompt_id()}_run{run}"
 
 
 def extract_and_save(client, model: str, effort: str, label: str, folder: Path) -> str:
@@ -109,7 +111,7 @@ def write_results(runs_dir: Path = RUNS_DIR, expected_dir: Path = EXPECTED_DIR) 
         score = score_run(folder, expected_dir)
         if not score["labels"]:
             continue
-        model, effort, prompt = folder.name.split("_")
+        model, effort, prompt, run = folder.name.split("_")
         right = score["labels"] - len(score["wrong"]) - len(score["failed"])
         per_field: dict[str, list[str]] = {}
         for label, fields in score["wrong"].items():
@@ -117,7 +119,7 @@ def write_results(runs_dir: Path = RUNS_DIR, expected_dir: Path = EXPECTED_DIR) 
                 per_field.setdefault(field, []).append(label)
         lines += [
             "",
-            f"## {model}, effort {effort}, prompt `{prompt}`",
+            f"## {model}, effort {effort}, prompt `{prompt}`, {run.replace('run', 'run ')}",
             "",
             f"- Labels scored: {score['labels']}",
             f"- Every concrete field right: {right}",
@@ -143,9 +145,11 @@ def write_results(runs_dir: Path = RUNS_DIR, expected_dir: Path = EXPECTED_DIR) 
 
 def main() -> None:
     if len(sys.argv) >= 3:
-        model, effort, wanted = sys.argv[1], sys.argv[2], sys.argv[3:]
+        model, effort = sys.argv[1], sys.argv[2]
+        wanted = [arg for arg in sys.argv[3:] if not arg.startswith("run=")]
+        run = next((int(arg.removeprefix("run=")) for arg in sys.argv[3:] if arg.startswith("run=")), 1)
         load_dotenv()
-        folder = run_dir(model, effort)
+        folder = run_dir(model, effort, run)
         labels = wanted or sorted(path.stem for path in EXPECTED_DIR.glob("*.json"))
         todo = [label for label in labels if not (folder / f"{label}.json").exists()]
         print(f"{folder.name}   labels: {len(labels)}   answers still needed: {len(todo)}", flush=True)
