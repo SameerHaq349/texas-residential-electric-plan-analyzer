@@ -227,3 +227,7 @@ MonthlyData.csv
 
 # Answers saved by eval runs (Step 5). A run can be redone; the scores are in evals/results.md
 evals/runs/
+
+# The UI's installed packages and built files
+node_modules/
+ui/dist/

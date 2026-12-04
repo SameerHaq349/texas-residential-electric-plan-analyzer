@@ -31,6 +31,10 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - `calculation.py`: all the bill math, including the price check the daily job reuses and
   `price_plan` (one stored plan priced for a shopper, with its disclaimers) for the API.
 - `api/`: `usage.py` (reads the Smart Meter Texas report), `main.py` (FastAPI, `POST /calculate`).
+- `ui/`: the React page (Vite, TypeScript, AG Grid Community). `src/App.tsx` (the form, the summary,
+  the notes), `src/PlanGrid.tsx` + `src/columns.tsx` (the grid and its columns), `src/rows.ts` +
+  `src/BillsDetail.tsx` (the row that opens below a clicked plan with each bill), `src/api.ts` (the
+  request, and the response types that mirror `models.py`), `src/format.ts` (how values are shown).
 - `db/schema.sql`: the three Postgres tables (`plans`, `plans_for_review`, `delivery_charges`).
 - `daily_job/`: `ptc.py` (export + filter), `download.py` (labels), `prompt.py` + `extract.py`
   (Claude), `validate.py` (flags; structure checks; label prices against export prices), `store.py`
@@ -57,6 +61,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   what is saved. Run it before changing the model, the effort or the prompt.
 - One-time browser install for label downloads: `uv run playwright install chromium`
 - Run the API: `uv run uvicorn api.main:app` (reads the plans from Postgres; calls nothing outside)
+- Run the page: in `ui/`, `npm install` once, then `npm run dev` and open http://localhost:5173. The
+  API has to be running on port 8000; the page's dev server passes `/calculate` on to it.
+- UI tests: in `ui/`, `npm test`. Type-check and build: `npm run build`.
 
 ## Decisions so far (full text at the bottom of `docs/SPEC.md`)
 - A label whose wording and arithmetic disagree fails the price check and goes to a review table.
@@ -107,10 +114,6 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   history is there, but there is nowhere to record what a person decided about a held plan.
   Needs a design.
 
-## For later steps
-- Step 8: the UI needs a disclaimer that Green Mountain plans are not included because their label
-  links do not work (`EXCLUDED_PROVIDERS` in `daily_job/ptc.py`).
-
 ## Progress
 - Step 1 (analyze the labels, write the calculation logic): done. 144 of 145 labels match their
   printed prices; Spark Sure Saver 12 is the one held for review.
@@ -153,3 +156,10 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   returns every stored plan priced on that usage (each bill, total, monthly average, price per
   kWh, disclaimers). 128 tests pass, including Reliant Power On 7 priced by hand. Checked once
   against the real database and the owner's own file: 140 plans in 0.3 seconds. Under review.
+- Step 8 (the UI): built. One row per plan in a sortable, filterable grid. Clicking a plan opens a
+  row below it with each bill of the term (the owner asked for this on 2026-12-04); the bills are
+  also columns that open inside the cost group. A "Things to know" column holds each plan's
+  disclaimers; notes above the grid give the assumptions and say Green Mountain is not included.
+  21 UI tests pass, and the page was used in a browser against the real API with the owner's file
+  (140 plans). Choices made by Claude, open to change: AG Grid Community; opens sorted by monthly
+  average, lowest first; provider and plan name stay in view when scrolling sideways.
