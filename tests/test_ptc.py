@@ -37,7 +37,7 @@ def export_text(*rows: dict) -> str:
     writer = csv.DictWriter(out, fieldnames=COLUMNS, quoting=csv.QUOTE_ALL)
     writer.writeheader()
     writer.writerows(rows)
-    return "\ufeff"[:0] + out.getvalue() + "END OF FILE\r\n"
+    return out.getvalue() + "END OF FILE\r\n"
 
 
 def test_a_wanted_row_becomes_a_ptc_row_with_prices_in_cents():

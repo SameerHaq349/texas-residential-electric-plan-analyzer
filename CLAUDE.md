@@ -20,6 +20,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Keep it simple. No features, config or abstractions the spec does not ask for.
 
 ## Where things are
+- `docs/CHANGELOG.md`: what changed and when up to 2026-12-03, rebuilt from the session transcript
+  because nothing had been committed. Includes every version of the prompt and the models as diffs.
+  The same history is in git, one commit per change, each marked as rebuilt.
 - Label PDFs for Step 1: `/Users/sameerhaq/Documents/vua/EFLS` (outside the repo).
 - `models.py`: the pydantic models and the unit rules for every value. Approved; ask before changing.
 - `calculation.py`: all the bill math, including the price check the daily job reuses.
