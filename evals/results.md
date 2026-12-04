@@ -2,7 +2,34 @@
 
 Written by `uv run python -m evals.run_evals`. Do not edit by hand.
 
-The prompt in the code now has the id `eb114506`.
+The prompt in the code now has the id `1136225e`.
+
+## claude-haiku-5-5, effort medium, prompt `1136225e`, run 1
+
+- Labels scored: 145
+- Every concrete field right: 145
+- At least one field wrong: 0
+- No answer: 0
+- Price check fails on the extracted values: 0028
+- Cost: $0.13
+
+## claude-haiku-5-5, effort medium, prompt `1136225e`, run 2
+
+- Labels scored: 145
+- Every concrete field right: 145
+- At least one field wrong: 0
+- No answer: 0
+- Price check fails on the extracted values: 0028
+- Cost: $0.12
+
+## claude-haiku-5-5, effort medium, prompt `1136225e`, run 3
+
+- Labels scored: 145
+- Every concrete field right: 145
+- At least one field wrong: 0
+- No answer: 0
+- Price check fails on the extracted values: 0028
+- Cost: $0.12
 
 ## claude-haiku-5-5, effort medium, prompt `42d0333e`, run 1
 

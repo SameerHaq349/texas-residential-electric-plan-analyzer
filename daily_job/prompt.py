@@ -220,6 +220,14 @@ not to match your values are never a reason to flag, alone or alongside another 
 program's price check finds that and sends the label to a person. Apply the standard rules for \
 thresholds as written; a threshold the rules settle is not an ambiguity.
 
+Many labels follow their list of charges with a sentence that sums up the price: "The price you \
+pay each month will consist of the Fixed Energy Charge and Oncor Energy Delivery Charges". That \
+sentence names the kinds of charge in general. It is not a second statement about any one charge: \
+every charge the list prints with an amount applies, whether or not the summary names it. On that \
+label the list also prints "Oncor Monthly Charges $4.06 per billing cycle" and a bill credit; the \
+$4.06 is the fixed delivery charge and the credit applies. A summary that names fewer charges than \
+the list is not a reason to flag.
+
 # What to leave out
 
 These appear on labels and do not belong in any field:

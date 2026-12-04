@@ -131,6 +131,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   back. The other 4: Octopus Octo Simple 14 (link opens the Spanish label), GoodEnergy 24 (label
   prices differ from the export's), Spark Sure Saver 12 (price check), Energy Texas No Bull 12
   (flagged by the extraction).
+- 2026-12-04, prompt: a sentence that sums up the price and names fewer charges than the label's
+  list is not a reason to flag (Budget Power Prime 12). Haiku 5.5 then got 145 of 145 in three runs
+  in a row ($0.37). Prompt id `1136225e`.
 - Second full run of the daily job (2026-12-04 morning, after the two changes above): 145 plans in
   the export, 140 stored, 5 for review, in about 15 minutes. All 20 plans from the four sites that
   were down are stored, and so are all ten Energy Texas and Rhythm plans (none flagged). The 5 for
