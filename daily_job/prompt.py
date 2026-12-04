@@ -89,7 +89,10 @@ from what the label means; the quotes below are examples from real labels, not a
 word for word. delivery_treatment records the answer:
 - "printed": the label prints both numbers, for example "Oncor Electric Delivery Charges: $4.06 \
 per billing cycle and 6.8673¢ per kWh". Put them in delivery_fixed_dollars and \
-delivery_per_kwh_cents. The per-kWh rate is sometimes printed in dollars ("$0.068673 per kWh"): convert it.
+delivery_per_kwh_cents. The per-kWh rate is sometimes printed in dollars ("$0.068673 per kWh"): convert it. \
+Most of these labels also say the charges are "passed through" or billed "at cost". That is the \
+same treatment, not a second statement: when the numbers are printed, the answer is "printed" and \
+there is nothing to flag.
 - "passed_through_not_printed": the label says the customer pays the utility's delivery charges on \
 top of the plan's own charges, but prints no numbers for them. Where the numbers would be, there \
 is a phrase, a placeholder such as "**" or "$--", or a link to a web page with the current \
