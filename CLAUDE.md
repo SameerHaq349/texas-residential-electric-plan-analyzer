@@ -110,9 +110,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 
 ## Open, waiting for the owner
 - Check each rule's `label_wording` against the PDF's text? Decide after Step 5. (Not built.)
-- Remembering a person's review decision. `plans_for_review` now keeps every run's rows, so the
-  history is there, but there is nowhere to record what a person decided about a held plan.
-  Needs a design.
+- Recording a person's review decision is left out of version 1 (decided 2026-12-04): review is
+  manual, and a handled edge case stops appearing in `plans_for_review` by itself.
 
 ## Progress
 - Step 1 (analyze the labels, write the calculation logic): done. 144 of 145 labels match their
@@ -157,9 +156,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   kWh, disclaimers). 128 tests pass, including Reliant Power On 7 priced by hand. Checked once
   against the real database and the owner's own file: 140 plans in 0.3 seconds. Under review.
 - Step 8 (the UI): built. One row per plan in a sortable, filterable grid. Clicking a plan opens a
-  row below it with each bill of the term (the owner asked for this on 2026-12-04); the bills are
-  also columns that open inside the cost group. A "Things to know" column holds each plan's
-  disclaimers; notes above the grid give the assumptions and say Green Mountain is not included.
-  21 UI tests pass, and the page was used in a browser against the real API with the owner's file
+  row below it with each bill of the term (the owner asked for this on 2026-12-04).
+  A "Things to know" column holds each plan's disclaimers; notes above the grid give the
+  assumptions and say Green Mountain is not included. 20 UI tests pass, and the page was used in a browser against the real API with the owner's file
   (140 plans). Choices made by Claude, open to change: AG Grid Community; opens sorted by monthly
   average, lowest first; provider and plan name stay in view when scrolling sideways.

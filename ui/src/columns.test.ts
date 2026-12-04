@@ -3,13 +3,13 @@ import { expect, test } from "vitest";
 
 import type { PlanResult } from "./api";
 import type { Row } from "./rows";
-import { billStarts, columns } from "./columns";
+import { columns } from "./columns";
 import { BUDGET, RELIANT } from "./sample";
 
 type Group = ColGroupDef<Row>;
 type Column = ColDef<Row>;
 
-const groups = columns([RELIANT, BUDGET]) as Group[];
+const groups = columns() as Group[];
 const all = groups.flatMap((group) => group.children as Column[]);
 const named = (headerName: string) => all.find((column) => column.headerName === headerName)!;
 
@@ -24,17 +24,8 @@ function shown(column: Column, plan: PlanResult): unknown {
   return formatter ? formatter({ value }) : value;
 }
 
-test("there is one column for each bill of the longest term", () => {
-  expect(billStarts([RELIANT, BUDGET])).toEqual(["2026-12-05", "2027-01-05", "2027-02-05"]);
-  const bills = all.filter((column) => column.headerName?.startsWith("Bill "));
-  expect(bills.map((column) => column.headerName)).toEqual(["Bill 1", "Bill 2", "Bill 3"]);
-  expect(bills.every((column) => column.columnGroupShow === "open")).toBe(true); // hidden until the group is opened
-  expect(bills[0].headerTooltip).toBe("Billing period starting Dec 5, 2026");
-});
-
-test("a bill column shows that bill's cost, and nothing for a plan with a shorter term", () => {
-  expect(shown(named("Bill 3"), BUDGET)).toBe("$151.56");
-  expect(shown(named("Bill 3"), RELIANT)).toBe("");
+test("the bills are not columns: they open below a plan when it is clicked", () => {
+  expect(all.filter((column) => column.headerName?.startsWith("Bill "))).toEqual([]);
 });
 
 test("the calculated columns are formatted as money and cents", () => {

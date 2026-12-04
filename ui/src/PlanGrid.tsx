@@ -14,7 +14,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 
 export function PlanGrid({ plans }: { plans: PlanResult[] }) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const columnDefs = useMemo(() => columns(plans), [plans]);
+  const columnDefs = useMemo(() => columns(), []);
   const rows = useMemo(() => gridRows(plans, open), [plans, open]);
 
   function toggleBills(event: RowClickedEvent<Row>) {

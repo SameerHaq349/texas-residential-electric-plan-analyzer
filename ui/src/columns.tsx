@@ -2,8 +2,7 @@
 
 import type { ColDef, ColGroupDef, ICellRendererParams, ValueFormatterParams } from "ag-grid-community";
 
-import type { PlanResult } from "./api";
-import { cents, day, money, yesNo } from "./format";
+import { cents, money, yesNo } from "./format";
 import type { Row } from "./rows";
 
 type Column = ColDef<Row> | ColGroupDef<Row>;
@@ -15,12 +14,6 @@ const asCents = (params: ValueFormatterParams<Row, number | null>) =>
 
 const number: ColDef<Row> = { filter: "agNumberColumnFilter", type: "rightAligned" };
 const text: ColDef<Row> = { filter: "agTextColumnFilter" };
-
-/** The day each bill's period starts. It is the same for every plan, because every plan starts on the same day. */
-export function billStarts(plans: PlanResult[]): string[] {
-  const longest = plans.reduce((best, plan) => (plan.bills.length > best.length ? plan.bills : best), plans[0]?.bills ?? []);
-  return longest.map((bill) => bill.period_start);
-}
 
 function Link({ value, colDef }: ICellRendererParams<Row, string | null>) {
   if (!value) return null;
@@ -42,17 +35,7 @@ function ThingsToKnow({ data }: ICellRendererParams<Row>) {
   );
 }
 
-export function columns(plans: PlanResult[]): Column[] {
-  const bills: ColDef<Row>[] = billStarts(plans).map((start, index) => ({
-    ...number,
-    headerName: `Bill ${index + 1}`,
-    headerTooltip: `Billing period starting ${day(start)}`,
-    columnGroupShow: "open",
-    valueGetter: (params) => params.data?.bills[index]?.cost_dollars ?? null,
-    valueFormatter: asMoney,
-    width: 110,
-  }));
-
+export function columns(): Column[] {
   return [
     {
       headerName: "Plan (click one to see each bill)",
@@ -73,7 +56,7 @@ export function columns(plans: PlanResult[]): Column[] {
       ],
     },
     {
-      headerName: "Your cost over the term (open to see each bill)",
+      headerName: "Your cost over the term",
       children: [
         { ...number, headerName: "Term (months)", field: "term_months", width: 140 },
         { ...number, headerName: "Total", field: "total_cost_dollars", valueFormatter: asMoney, width: 120 },
@@ -86,7 +69,6 @@ export function columns(plans: PlanResult[]): Column[] {
           width: 175,
         },
         { ...number, headerName: "Your price per kWh", field: "average_price_cents", valueFormatter: asCents, width: 160 },
-        ...bills,
       ],
     },
     {
