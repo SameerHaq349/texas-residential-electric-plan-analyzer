@@ -128,3 +128,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   back. The other 4: Octopus Octo Simple 14 (link opens the Spanish label), GoodEnergy 24 (label
   prices differ from the export's), Spark Sure Saver 12 (price check), Energy Texas No Bull 12
   (flagged by the extraction).
+- Second full run of the daily job (2026-12-04 morning, after the two changes above): 145 plans in
+  the export, 140 stored, 5 for review, in about 15 minutes. All 20 plans from the four sites that
+  were down are stored, and so are all ten Energy Texas and Rhythm plans (none flagged). The 5 for
+  review: Spark Sure Saver 12 (price check); GoodEnergy 24, SmartGreen 9 and SmartGreen 24 (label
+  prices differ from the export's); Octopus Octo Simple 14 (the link does not open a label). No
+  download failed for a stored plan, so the keep-the-stored-plan rule has not yet been used for real.
