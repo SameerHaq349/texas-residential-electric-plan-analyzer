@@ -30,7 +30,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - `models.py`: the pydantic models and the unit rules for every value. Approved; ask before changing.
 - `calculation.py`: all the bill math, including the price check the daily job reuses and
   `price_plan` (one stored plan priced for a shopper, with its disclaimers) for the API.
-- `api/`: `usage.py` (reads the Smart Meter Texas report), `main.py` (FastAPI, `POST /calculate`).
+- `api/`: `usage.py` (reads the Smart Meter Texas report), `main.py` (FastAPI, `POST /calculate`; also
+  serves the built page from `ui/dist` when it exists).
+- `Dockerfile` + `.dockerignore`: the hosted web service (the API and the page in one image).
 - `ui/`: the React page (Vite, TypeScript, AG Grid Community). `src/App.tsx` (the form, the summary,
   the notes), `src/PlanGrid.tsx` + `src/columns.tsx` (the grid and its columns), `src/rows.ts` +
   `src/BillsDetail.tsx` (the row that opens below a clicked plan with each bill), `src/api.ts` (the
@@ -64,6 +66,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Run the page: in `ui/`, `npm install` once, then `npm run dev` and open http://localhost:5173. The
   API has to be running on port 8000; the page's dev server passes `/calculate` on to it.
 - UI tests: in `ui/`, `npm test`. Type-check and build: `npm run build`.
+- The hosted service, on this machine: `docker build -t plan-analyzer .`, then
+  `docker run -p 8000:8000 -e DATABASE_URL plan-analyzer` with `DATABASE_URL` set in the shell.
 
 ## Decisions so far (full text at the bottom of `docs/SPEC.md`)
 - A label whose wording and arithmetic disagree fails the price check and goes to a review table.
@@ -112,6 +116,11 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   commit `633e21d`.
 - Octopus Octo Simple 14 stays in review (its English listing links to the Spanish label), and
   `kept_in_plans` stays as it is (decided 2026-12-04).
+- Hosting (2026-12-04; the spec does not cover it): the app is for anyone to use. Database on Neon's
+  free plan; the API and the page as one Render web service (free while testing, the paid always-on
+  plan before the link is shared); the daily job as a Render cron job, with one trial run first and
+  the owner's computer as the fallback. No call limit and no own web address in version 1. Only the
+  owner creates accounts and enters secrets; Claude never sees them.
 
 ## Open, waiting for the owner
 - Recording a person's review decision is left out of version 1 (decided 2026-12-04): review is
@@ -165,3 +174,7 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   assumptions and say Green Mountain is not included. 20 UI tests pass, and the page was used in a browser against the real API with the owner's file
   (140 plans). Choices made by Claude, open to change: AG Grid Community; opens sorted by monthly
   average, lowest first; provider and plan name stay in view when scrolling sideways.
+- Hosting, step 1 of 5 (2026-12-04): the API serves the built page, and a `Dockerfile` builds the
+  one web service. 130 Python tests pass. The image was built and run on the owner's machine: the
+  page loads and a calculation with the owner's file returns 140 plans. Under review. Next: the
+  Neon database, the Render service, the daily job as a cron job, then the schedule.

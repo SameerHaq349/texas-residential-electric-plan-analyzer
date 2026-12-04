@@ -6,10 +6,11 @@ The usage is the made-up report in tests/usage_report.py. The plans carry real l
 from datetime import date, datetime, timezone
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from analysis.validate_labels import extraction_from_facts, load_facts
-from api.main import app, database
+from api.main import app, database, serve_page
 from calculation import bills_for_term, check_prices, disclaimers, price_plan
 from daily_job.store import replace_all
 from models import AveragePrices, BillingPeriod, DeliveryCharges, Plan, Shopper
@@ -240,3 +241,39 @@ def test_the_api_says_so_when_no_plans_are_stored(client):
     response = post(client, report())
     assert response.status_code == 503
     assert response.json()["detail"] == "No plans are stored yet. The daily job has to run first."
+
+
+# --- the built page, served by the API ------------------------------------------------------------
+
+
+def site_with_one_route() -> FastAPI:
+    site = FastAPI()
+
+    @site.post("/calculate")
+    def calculate():
+        return {"reached": "the API"}
+
+    return site
+
+
+def test_the_built_page_is_served_and_the_api_still_answers(tmp_path):
+    (tmp_path / "index.html").write_text("<title>the page</title>")
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "page.js").write_text("// the page's code")
+    site = site_with_one_route()
+    serve_page(site, tmp_path)
+    client = TestClient(site)
+
+    assert client.get("/").text == "<title>the page</title>"
+    assert client.get("/assets/page.js").text == "// the page's code"
+    assert client.post("/calculate").json() == {"reached": "the API"}
+    assert client.get("/no-such-file").status_code == 404
+
+
+def test_nothing_is_served_when_the_page_has_not_been_built(tmp_path):
+    site = site_with_one_route()
+    serve_page(site, tmp_path / "not-built")
+    client = TestClient(site)
+
+    assert client.get("/").status_code == 404
+    assert client.post("/calculate").json() == {"reached": "the API"}
