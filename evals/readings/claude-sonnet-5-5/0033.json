@@ -1,0 +1,52 @@
+{
+ "label": {
+  "term_months": 12,
+  "printed_prices": {
+   "kwh_500": 14.7,
+   "kwh_1000": 13.8,
+   "kwh_2000": 13.3
+  },
+  "base_charge_dollars": 4.95,
+  "energy_tiers": [
+   {
+    "from_kwh": 0,
+    "to_kwh": null,
+    "rate_cents": 6.0
+   }
+  ],
+  "delivery_treatment": "printed",
+  "delivery_fixed_dollars": 4.06,
+  "delivery_per_kwh_cents": 6.8673,
+  "usage_credits": [],
+  "minimum_usage_fee": null,
+  "autopay_credit": null,
+  "no_autopay_fee": null,
+  "one_time_fees": [],
+  "one_time_credits": [
+   {
+    "amount_dollars": 100.0,
+    "bill_number": 1,
+    "must_be_claimed": true,
+    "label_wording": "A $100 credit will reflect on the first bill after you contact SmartEnergy by phone or email to claim the rebate."
+   },
+   {
+    "amount_dollars": 100.0,
+    "bill_number": 7,
+    "must_be_claimed": true,
+    "label_wording": "The second $100 credit will be applied after 6 months and the redemption form is received by SmartEnergy."
+   }
+  ],
+  "card_fee": null,
+  "requires_autopay": false,
+  "requires_paperless": false,
+  "flagged": false,
+  "flag_reason": null,
+  "unhandled_rules": []
+ },
+ "tokens": {
+  "input": 3122,
+  "output": 423,
+  "cache_write": 0,
+  "cache_read": 6299
+ }
+}

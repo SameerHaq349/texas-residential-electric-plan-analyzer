@@ -1,0 +1,46 @@
+{
+ "label": {
+  "term_months": 3,
+  "printed_prices": {
+   "kwh_500": 10.8,
+   "kwh_1000": 10.0,
+   "kwh_2000": 9.6
+  },
+  "base_charge_dollars": 0.0,
+  "energy_tiers": [
+   {
+    "from_kwh": 0,
+    "to_kwh": null,
+    "rate_cents": 2.3
+   }
+  ],
+  "delivery_treatment": "printed",
+  "delivery_fixed_dollars": 4.06,
+  "delivery_per_kwh_cents": 6.8673,
+  "usage_credits": [],
+  "minimum_usage_fee": null,
+  "autopay_credit": null,
+  "no_autopay_fee": null,
+  "one_time_fees": [
+   {
+    "amount_dollars": 49.99,
+    "bill_number": 1,
+    "label_spread_months": 12,
+    "label_wording": "One-time GoodBundle set up and carbon offset purchase: $49.99. For purposes of this EFL, 1/12 of this set up cost is included in the average prices above."
+   }
+  ],
+  "one_time_credits": [],
+  "card_fee": null,
+  "requires_autopay": false,
+  "requires_paperless": false,
+  "flagged": false,
+  "flag_reason": null,
+  "unhandled_rules": []
+ },
+ "tokens": {
+  "input": 2834,
+  "output": 919,
+  "cache_write": 0,
+  "cache_read": 6299
+ }
+}

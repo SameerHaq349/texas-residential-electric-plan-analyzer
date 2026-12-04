@@ -1,0 +1,45 @@
+{
+ "label": {
+  "term_months": 12,
+  "printed_prices": {
+   "kwh_500": 18.2,
+   "kwh_1000": 7.8,
+   "kwh_2000": 12.6
+  },
+  "base_charge_dollars": 0.0,
+  "energy_tiers": [
+   {
+    "from_kwh": 0,
+    "to_kwh": null,
+    "rate_cents": 10.49
+   }
+  ],
+  "delivery_treatment": "printed",
+  "delivery_fixed_dollars": 4.06,
+  "delivery_per_kwh_cents": 6.8673,
+  "usage_credits": [
+   {
+    "min_kwh": 1001,
+    "amount_dollars": 100.0,
+    "label_wording": "With this energy plan, if your monthly usage is greater than 1,000 kWh, then you will receive a $100 monthly service fee credit."
+   }
+  ],
+  "minimum_usage_fee": null,
+  "autopay_credit": null,
+  "no_autopay_fee": null,
+  "one_time_fees": [],
+  "one_time_credits": [],
+  "card_fee": null,
+  "requires_autopay": false,
+  "requires_paperless": false,
+  "flagged": false,
+  "flag_reason": null,
+  "unhandled_rules": []
+ },
+ "tokens": {
+  "input": 4946,
+  "output": 1166,
+  "cache_write": 0,
+  "cache_read": 6299
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "label": {
+  "term_months": 14,
+  "printed_prices": {
+   "kwh_500": 12.1,
+   "kwh_1000": 12.2,
+   "kwh_2000": 12.3
+  },
+  "base_charge_dollars": 0.0,
+  "energy_tiers": [
+   {
+    "from_kwh": 0,
+    "to_kwh": null,
+    "rate_cents": 5.346
+   }
+  ],
+  "delivery_treatment": "printed",
+  "delivery_fixed_dollars": 4.06,
+  "delivery_per_kwh_cents": 6.97,
+  "usage_credits": [],
+  "minimum_usage_fee": null,
+  "autopay_credit": {
+   "amount_dollars": 5.0,
+   "card_required": true,
+   "first_bill_without_autopay": true,
+   "label_wording": "Descuento por pago autom\u00e1tico: $5.00 por ciclo de facturaci\u00f3n. Los precios promedio indicados anteriormente incluyen un cr\u00e9dito mensual de $5.00 por inscribirse en el programa de Pago Autom\u00e1tico (Auto-Bill Pay). Todas las cuentas nuevas recibir\u00e1n autom\u00e1ticamente este cr\u00e9dito de $5.00 en su primera factura como per\u00edodo de gracia de cortes\u00eda. Para seguir recibiendo este cr\u00e9dito en las facturas posteriores, deber\u00e1 registrar una tarjeta de cr\u00e9dito o d\u00e9bito v\u00e1lida para el Pago Autom\u00e1tico a trav\u00e9s del Portal del Cliente antes de la fecha de emisi\u00f3n de su segunda factura mensual. Si no se confirma el registro de una tarjeta v\u00e1lida antes de esa fecha, el cr\u00e9dito de $5.00 se eliminar\u00e1 de su segunda factura y de todas las facturas posteriores hasta que complete correctamente el registro de una tarjeta v\u00e1lida y esta permanezca activa, con fondos suficientes para procesar los pagos recurrentes. Debido a los tiempos prolongados de verificaci\u00f3n, no se permite registrar cuentas bancarias mediante n\u00famero de ruta y n\u00famero de cuenta (ACH) para la configuraci\u00f3n inicial del Pago Autom\u00e1tico."
+  },
+  "no_autopay_fee": null,
+  "one_time_fees": [],
+  "one_time_credits": [],
+  "card_fee": {
+   "percent": 2.0,
+   "label_wording": "Tarifa de procesamiento de tarjeta de cr\u00e9dito: 2% por transacci\u00f3n"
+  },
+  "requires_autopay": false,
+  "requires_paperless": false,
+  "flagged": false,
+  "flag_reason": null,
+  "unhandled_rules": []
+ },
+ "tokens": {
+  "input": 5160,
+  "output": 1081,
+  "cache_write": 0,
+  "cache_read": 6726
+ }
+}
