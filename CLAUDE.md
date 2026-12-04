@@ -57,6 +57,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   `flag_reason` and `unhandled_rules`; a flagged label goes to review and is not priced.
 - The aim: everything as deterministic and constrained as possible; every nuance handled in a
   structured way (a field, a calculation rule, a check in code). One issue at a time.
+- An eval is a saved PDF in `evals/pdfs/` paired with its model. Evals run only against those saved
+  PDFs; a live run of the daily job is never compared with them.
 - Evals compare only the concrete fields (numbers, yes/no, delivery treatment, flagged, any
   unhandled rule). Free text is not graded, so there is no fourth agent. The agents are for
   building the evals only (Step 4); the daily job reads each label once.
@@ -108,5 +110,5 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   whose sites were down for maintenance during the run; the job needs running again when they are
   back. The other 4: Octopus Octo Simple 14 (link opens the Spanish label), GoodEnergy 24 (label
   prices differ from the export's), Spark Sure Saver 12 (price check), Energy Texas No Bull 12
-  (flagged by the extraction; its values match the eval). Open: what to do with a plan whose label
+  (flagged by the extraction). Open: what to do with a plan whose label
   cannot be downloaded on a given day (today it drops out of the stored plans).
