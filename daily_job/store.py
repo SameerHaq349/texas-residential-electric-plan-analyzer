@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+from pydantic import ValidationError
 
 from models import DeliveryCharges, Plan, PlanForReview
 
@@ -69,6 +70,20 @@ def load_plans(conn: psycopg.Connection) -> list[Plan]:
     with conn.cursor(row_factory=dict_row) as cur:
         rows = cur.execute(f"SELECT {', '.join(PLAN_COLUMNS)} FROM plans ORDER BY provider, plan_name, term_months")
         return [Plan.model_validate(row) for row in rows]
+
+
+def load_stored_plans(conn: psycopg.Connection) -> dict[str, Plan]:
+    """The plans stored by an earlier run, by id, for the daily job to fall back on when a label
+    cannot be downloaded. A row stored before a field was added to the model no longer fits it and
+    is left out: that plan has no fallback until its label is read again."""
+    plans = {}
+    with conn.cursor(row_factory=dict_row) as cur:
+        for row in cur.execute(f"SELECT {', '.join(PLAN_COLUMNS)} FROM plans"):
+            try:
+                plans[row["ptc_id"]] = Plan.model_validate(row)
+            except ValidationError:
+                continue
+    return plans
 
 
 def load_plans_for_review(conn: psycopg.Connection) -> list[PlanForReview]:

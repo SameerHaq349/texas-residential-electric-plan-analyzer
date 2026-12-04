@@ -82,6 +82,10 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Green Mountain is excluded: its label links do not work.
 - Oncor's current rate is the delivery pair on the most labels; it needs 80% of them and at least 5.
 - The utility whose section of a label is read comes from the plan's export row, never hard-coded.
+- A plan whose label cannot be downloaded keeps its stored version if that still passes the checks
+  against today's export row (2026-12-04). It keeps the date its label was read, and is also listed
+  in `plans_for_review` with the download error. No limit on how many days. Kept labels do not
+  count towards Oncor's current rate.
 
 ## Open, waiting for the owner
 - Check each rule's `label_wording` against the PDF's text? Decide after Step 5. (Not built.)
@@ -123,5 +127,4 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   whose sites were down for maintenance during the run; the job needs running again when they are
   back. The other 4: Octopus Octo Simple 14 (link opens the Spanish label), GoodEnergy 24 (label
   prices differ from the export's), Spark Sure Saver 12 (price check), Energy Texas No Bull 12
-  (flagged by the extraction). Open: what to do with a plan whose label
-  cannot be downloaded on a given day (today it drops out of the stored plans).
+  (flagged by the extraction).

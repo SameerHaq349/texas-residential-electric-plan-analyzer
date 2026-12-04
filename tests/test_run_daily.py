@@ -4,6 +4,8 @@ The stand-in "download" returns the label's file name as the PDF, and the stand-
 that back into the hand-typed values for that label, so real label values flow through the job.
 """
 
+from datetime import datetime, timezone
+
 import pytest
 
 from analysis.validate_labels import ONCOR_CURRENT, extraction_from_facts, load_facts
@@ -11,7 +13,7 @@ from daily_job.download import DownloadError
 from daily_job.extract import ExtractionError
 from daily_job.ptc import ONCOR
 from daily_job.run_daily import current_delivery_charges, process_plans
-from daily_job.store import load_delivery_charges, load_plans, load_plans_for_review, replace_all
+from daily_job.store import load_delivery_charges, load_plans, load_plans_for_review, load_stored_plans, replace_all
 from models import AveragePrices, PtcRow, ReviewStage
 
 FACTS = {facts["file"]: facts for facts in load_facts()}
@@ -139,3 +141,86 @@ def test_the_results_are_stored_and_read_back(db):
     assert {plan.ptc_id for plan in load_plans(db)} == {plan.ptc_id for plan in plans}
     assert [item.ptc_id for item in load_plans_for_review(db)] == ["0028.pdf"]
     assert load_delivery_charges(db, ONCOR) == ONCOR_CURRENT
+
+
+# --- A label that cannot be downloaded today, for a plan already stored ------------------------
+
+EARLIER = datetime(2026, 12, 3, 18, 0, tzinfo=timezone.utc)  # noon in Texas on 3 December
+
+
+def stored_earlier(files) -> dict:
+    """The plans as an earlier run stored them."""
+    plans, _, _ = process_plans([row_for(file) for file in files], download, extract)
+    return {plan.ptc_id: plan.model_copy(update={"extracted_at": EARLIER}) for plan in plans}
+
+
+def download_fails_for(*broken):
+    def failing_download(url):
+        if url in broken:
+            raise DownloadError("the site is down for maintenance")
+        return download(url)
+
+    return failing_download
+
+
+def test_a_stored_plan_is_kept_when_its_label_cannot_be_downloaded():
+    files = list(FACTS)[:12]
+    stored = stored_earlier(files)
+    today = [row_for(file, cancellation_fee="150.00") for file in files]  # today's export row is what is stored
+    plans, for_review, _ = process_plans(today, download_fails_for("0001.pdf"), extract, stored)
+
+    by_id = {plan.ptc_id: plan for plan in plans}
+    assert sorted(by_id) == files
+    kept = by_id["0001.pdf"]
+    assert kept.label == stored["0001.pdf"].label
+    assert kept.extracted_at == EARLIER  # the day its label was read, not today
+    assert kept.cancellation_fee == "150.00"
+    assert by_id["0000.pdf"].extracted_at > EARLIER
+    # It is also listed for review, so a person can see the download failed.
+    [listed] = for_review
+    assert listed.ptc_id == "0001.pdf" and listed.stage == ReviewStage.DOWNLOAD
+    assert listed.reasons == ["the site is down for maintenance", "the label read on 2026-12-03 is kept"]
+
+
+def test_a_plan_never_stored_goes_to_review_when_its_label_cannot_be_downloaded():
+    files = list(FACTS)[:12]
+    stored = stored_earlier(files[2:])
+    today = [row_for(file) for file in files]
+    plans, for_review, _ = process_plans(today, download_fails_for("0001.pdf"), extract, stored)
+
+    assert "0001.pdf" not in {plan.ptc_id for plan in plans}
+    [held] = for_review
+    assert held.reasons == ["the site is down for maintenance"]
+
+
+def test_a_stored_plan_is_not_kept_when_the_export_no_longer_lists_its_prices():
+    files = list(FACTS)[:12]
+    stored = stored_earlier(files)
+    changed = AveragePrices(kwh_500=20.5, kwh_1000=19.9, kwh_2000=19.6)
+    today = [row_for(file, **({"ptc_prices": changed} if file == "0001.pdf" else {})) for file in files]
+    plans, for_review, _ = process_plans(today, download_fails_for("0001.pdf"), extract, stored)
+
+    assert "0001.pdf" not in {plan.ptc_id for plan in plans}
+    [held] = for_review
+    assert held.stage == ReviewStage.DOWNLOAD
+    assert held.reasons[0] == "the site is down for maintenance"
+    assert held.reasons[1].startswith("the label read on 2026-12-03 is not kept: at 500 kWh the label prints")
+
+
+def test_kept_labels_do_not_set_the_delivery_charges():
+    files = list(FACTS)[:12]
+    stored = stored_earlier(files)
+    # Every label fails to download: the stored ones could stand in, but none of them is from today.
+    with pytest.raises(ValueError, match="No label printed delivery charges today"):
+        process_plans([row_for(file) for file in files], download_fails_for(*files), extract, stored)
+
+
+def test_stored_plans_are_read_back_for_the_fallback_and_one_that_no_longer_fits_is_left_out(db):
+    rows = [row_for(file) for file in list(FACTS)[:12]]
+    plans, for_review, delivery = process_plans(rows, download, extract)
+    replace_all(db, plans, for_review, ONCOR, delivery)
+    assert load_stored_plans(db) == {plan.ptc_id: plan for plan in plans}
+
+    # As if the model had gained a field since this row was stored.
+    db.execute("UPDATE plans SET label = label - 'requires_paperless' WHERE ptc_id = '0003.pdf'")
+    assert sorted(load_stored_plans(db)) == sorted(plan.ptc_id for plan in plans if plan.ptc_id != "0003.pdf")

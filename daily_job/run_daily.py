@@ -15,12 +15,18 @@
 
 A plan that fails at any point goes to the review table with the reason, and the job carries on
 with the next plan.
+
+When a label cannot be downloaded (decided 2026-12-04): if the plan is already stored from an
+earlier day, that day's reading of its label stands in for today's and goes through the same
+checks against today's export row. If it passes, the plan stays stored with the date its label was
+read, and it is also listed in the review table so a person can see the download failed.
 """
 
 import os
 from collections import Counter
 from collections.abc import Callable
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 import psycopg
 from dotenv import load_dotenv
@@ -29,7 +35,7 @@ from calculation import PRICE_TOLERANCE_CENTS, check_prices
 from daily_job.download import DownloadError, label_downloader
 from daily_job.extract import ExtractionError, extract_label, make_client
 from daily_job.ptc import ONCOR, download_export, read_export
-from daily_job.store import replace_all
+from daily_job.store import load_stored_plans, replace_all
 from daily_job.validate import export_price_problems, flag_problems, structure_problems
 from models import (
     DeliveryCharges,
@@ -49,6 +55,8 @@ MIN_DELIVERY_AGREEMENT = 0.8
 # It must also be on at least this many labels. On a day when most labels fail, two or three that
 # happen to agree would otherwise set the rate for every plan.
 MIN_DELIVERY_LABELS = 5
+
+TEXAS_TIME = ZoneInfo("America/Chicago")
 
 
 def current_delivery_charges(labels: list[LabelExtraction]) -> DeliveryCharges:
@@ -91,10 +99,13 @@ def process_plans(
     rows: list[PtcRow],
     download: Callable[[str], bytes],
     extract: Callable[[bytes, str], LabelExtraction],
+    stored: dict[str, Plan] | None = None,
 ) -> tuple[list[Plan], list[PlanForReview], DeliveryCharges]:
     """Steps 2 to 7 for every plan. Returns the plans that passed, the ones for review, and the
     delivery charges used. `download(url)` and `extract(pdf, utility)` are passed in so tests can
-    replace them."""
+    replace them. `stored` is the plans already in Postgres, by id: the fallback for a plan whose
+    label cannot be downloaded today."""
+    stored = stored or {}
     for_review = []
 
     def review(row, stage, reasons, label=None, price_check=None):
@@ -102,13 +113,24 @@ def process_plans(
             PlanForReview(**row.model_dump(), stage=stage, reasons=reasons, label=label, price_check=price_check)
         )
 
-    extracted: list[tuple[PtcRow, LabelExtraction]] = []
+    now = datetime.now(timezone.utc)
+    # (row, label, when the label was read, why today's download failed or None)
+    extracted: list[tuple[PtcRow, LabelExtraction, datetime, str | None]] = []
     for number, row in enumerate(rows, start=1):
         print(f"[{number}/{len(rows)}] {row.provider} / {row.plan_name}", flush=True)
         try:
             pdf = download(row.efl_url)
         except DownloadError as error:
-            review(row, ReviewStage.DOWNLOAD, [str(error)])
+            earlier = stored.get(row.ptc_id)
+            if earlier is None:
+                review(row, ReviewStage.DOWNLOAD, [str(error)])
+                continue
+            # The earlier reading must still agree with today's export row.
+            problems = structure_problems(earlier.label, row) + export_price_problems(earlier.label, row)
+            if problems:
+                review(row, ReviewStage.DOWNLOAD, [str(error), not_kept(earlier, problems)], earlier.label)
+                continue
+            extracted.append((row, earlier.label, earlier.extracted_at, str(error)))
             continue
         try:
             label = extract(pdf, row.utility)
@@ -119,19 +141,35 @@ def process_plans(
         if problems:
             review(row, ReviewStage.VALIDATION, problems, label)
             continue
-        extracted.append((row, label))
+        extracted.append((row, label, now, None))
 
-    delivery = current_delivery_charges([label for _, label in extracted])
+    # Today's rate comes only from labels downloaded today.
+    delivery = current_delivery_charges([label for _, label, _, failed in extracted if failed is None])
 
     plans = []
-    now = datetime.now(timezone.utc)
-    for row, label in extracted:
+    for row, label, read_at, download_error in extracted:
         check = check_prices(label, delivery)
-        if check.passed:
-            plans.append(Plan(**row.model_dump(), label=label, price_check=check, extracted_at=now))
+        if download_error is None:
+            if check.passed:
+                plans.append(Plan(**row.model_dump(), label=label, price_check=check, extracted_at=read_at))
+            else:
+                review(row, ReviewStage.VALIDATION, price_check_problems(check), label, check)
+        elif check.passed:
+            plans.append(Plan(**row.model_dump(), label=label, price_check=check, extracted_at=read_at))
+            review(row, ReviewStage.DOWNLOAD, [download_error, f"the label read on {read_on(read_at)} is kept"])
         else:
-            review(row, ReviewStage.VALIDATION, price_check_problems(check), label, check)
+            reason = f"the label read on {read_on(read_at)} is not kept: " + "; ".join(price_check_problems(check))
+            review(row, ReviewStage.DOWNLOAD, [download_error, reason], label, check)
     return plans, for_review, delivery
+
+
+def read_on(read_at: datetime) -> str:
+    """The day a label was read, as a Texas date."""
+    return read_at.astimezone(TEXAS_TIME).date().isoformat()
+
+
+def not_kept(earlier: Plan, problems: list[str]) -> str:
+    return f"the label read on {read_on(earlier.extracted_at)} is not kept: " + "; ".join(problems)
 
 
 def main() -> None:
@@ -139,16 +177,21 @@ def main() -> None:
     rows = read_export(download_export())
     print(f"Power to Choose plans to process: {len(rows)}")
 
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        stored = load_stored_plans(conn)
+
     client = make_client()
     with label_downloader() as download:
         plans, for_review, delivery = process_plans(
-            rows, download, lambda pdf, utility: extract_label(client, pdf, utility)
+            rows, download, lambda pdf, utility: extract_label(client, pdf, utility), stored
         )
 
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         replace_all(conn, plans, for_review, ONCOR, delivery)
 
+    kept = {plan.ptc_id for plan in plans} & {item.ptc_id for item in for_review}
     print(f"Stored: {len(plans)} plans, {len(for_review)} for review.")
+    print(f"Of the stored plans, {len(kept)} are kept from an earlier day because their label did not download.")
     print(f"Oncor delivery charges: ${delivery.fixed_dollars} per bill + {delivery.per_kwh_cents}¢ per kWh")
     for item in for_review:
         print(f"  REVIEW ({item.stage}) {item.provider} / {item.plan_name}: {'; '.join(item.reasons)}")

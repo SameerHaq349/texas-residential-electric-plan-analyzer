@@ -19,6 +19,8 @@ CREATE TABLE plans (
 );
 
 -- Plans the daily job could not store, for a person to review. Model: PlanForReview.
+-- One exception: a plan whose label did not download today and whose earlier reading is kept is in
+-- both tables, so a person can see the download failed.
 CREATE TABLE plans_for_review (
     ptc_id            TEXT PRIMARY KEY,
     utility           TEXT        NOT NULL,
