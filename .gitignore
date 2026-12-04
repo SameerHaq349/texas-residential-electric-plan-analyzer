@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Personal Smart Meter Texas usage export: never commit
+MonthlyData.csv
+
+# Answers saved by eval runs (Step 5). A run can be redone; the scores are in evals/results.md
+evals/runs/
