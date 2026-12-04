@@ -1,7 +1,9 @@
 """The pydantic models. Approved by the owner on 2026-12-02; ask before changing them.
 (The three flag fields at the end of `LabelExtraction` were added on the owner's say, 2026-12-03.
 The same day the owner set the rule for a claimed credit's bill number: claimed as soon as it can be,
-and approved `card_required` and `first_bill_without_autopay` on `AutopayCredit` for the Octopus labels.)
+and approved `card_required` and `first_bill_without_autopay` on `AutopayCredit` for the Octopus labels.
+On 2026-12-04 the owner approved `paperless_required` on `AutopayCredit`, for the Energy Texas and
+Rhythm labels, and `on_paperless` on `Shopper`.)
 
 Three models, as the spec asks:
 
@@ -114,6 +116,10 @@ class AutopayCredit(BaseModel):
     first_bill_without_autopay: bool = Field(
         description="True when the label says every new account gets the credit on its first bill, on autopay or "
         "not. False when the label does not say so."
+    )
+    paperless_required: bool = Field(
+        description="True when the label says the credit is given only while the customer is also on paperless "
+        "billing or paperless communications. False when the label does not say so."
     )
     label_wording: str = Field(description="The label's own words for this rule, copied exactly.")
 
@@ -231,6 +237,7 @@ class Shopper(BaseModel):
     on_autopay: bool = True
     claims_credits: bool = True
     pays_by_card: bool = True
+    on_paperless: bool = True
 
 
 class MonthlyCost(BaseModel):

@@ -71,9 +71,11 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Label delivery numbers are for checking the label only; bills use one current Oncor rate.
 - A credit that must be claimed is taken as claimed as soon as the label allows; its bill number
   is the earliest bill it can land on.
-- An autopay credit records two conditions (`card_required`, `first_bill_without_autopay`); the bill
-  calculation applies them. Added for Octopus.
-- Shopper defaults: on autopay, credits claimed. Disclaimers in the UI where that changes a plan.
+- An autopay credit records three conditions (`card_required`, `first_bill_without_autopay`,
+  `paperless_required`); the bill calculation applies them. Added for Octopus, and for Energy Texas
+  and Rhythm.
+- Shopper defaults: on autopay, on paperless, credits claimed. Disclaimers in the UI where that
+  changes a plan.
 - English listings only. No label date. Cancellation fee and renewable % come from the export.
 - Label downloads send the client name `Mozilla/5.0 (texas-residential-electric-plan-analyzer)`.
 - Green Mountain is excluded: its label links do not work.
@@ -111,6 +113,10 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   With the final prompt it got all 145 evals right in three runs in a row ($0.13 a run). Four
   prompt gaps were found and fixed on the way (`evals/results.md` keeps every run). Sonnet 5.5 got
   144 of 145 with the first prompt for $1.65; Opus 5.5 was not needed.
+- 2026-12-04, `paperless_required` added to the autopay credit: the 15 labels with an autopay
+  credit were read again by the three readers ($1.97), all agree (true on the ten Energy Texas and
+  Rhythm labels). Haiku 5.5 then got 145, 145 and 144 of 145 ($0.37); the miss was Budget Power
+  Prime 12 (0029) flagged once, not an Energy Texas or Rhythm label.
 - Step 6 (first full run of the daily job, 2026-12-03 evening): 145 plans in the export, 121 stored,
   24 for review, in 20 minutes. 20 of the 24 were Reliant, Direct Energy, Cirro and Discount Power,
   whose sites were down for maintenance during the run; the job needs running again when they are

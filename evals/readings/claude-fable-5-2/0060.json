@@ -23,6 +23,7 @@
    "amount_dollars": 5.0,
    "card_required": false,
    "first_bill_without_autopay": false,
+   "paperless_required": true,
    "label_wording": "Auto Pay & Paperless Credit: $5.00 per month"
   },
   "no_autopay_fee": null,
@@ -37,8 +38,8 @@
  },
  "tokens": {
   "input": 3091,
-  "output": 1378,
+  "output": 1058,
   "cache_write": 0,
-  "cache_read": 6726
+  "cache_read": 6854
  }
 }

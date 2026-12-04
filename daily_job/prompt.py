@@ -136,16 +136,21 @@ $4.99 will apply to billing cycles less than 400 kWh").
 
 autopay_credit and no_autopay_fee. These are opposites, and a label usually has only one of them. \
 autopay_credit is money taken off each bill while the customer is on automatic payments ("Autopay \
-Discount: $5.00 per billing cycle", "Auto Pay & Paperless Credit: $5.00 per month"). Two yes/no \
-values record conditions some labels put on the credit; both are false when the label does not \
-state them. card_required is true when the credit is kept only while a credit or debit card is \
+Discount: $5.00 per billing cycle", "Auto Pay & Paperless Credit: $5.00 per month"). Three yes/no \
+values record conditions some labels put on the credit; each is false when the label does not \
+state it. card_required is true when the credit is kept only while a credit or debit card is \
 registered for autopay ("To maintain this credit on subsequent invoices, a valid credit card or \
 debit card must be registered for autopay"; "bank account routing (ACH) registration is not \
 supported for initial setup"). first_bill_without_autopay is true when every new account gets the \
 credit on its first bill, on autopay or not ("All new accounts will automatically receive this \
-$5.00 credit on their initial invoice as a courtesy grace period"). A label with these conditions \
-that also lists a card fee is fully held by these values and card_fee: the program works out which \
-bills get the credit and the fee, so it is not a reason to flag. \
+$5.00 credit on their initial invoice as a courtesy grace period"). paperless_required is true \
+when the credit is given only while the customer is also on paperless billing ("The Auto Pay and \
+Paperless Communication Credit will not be applied to any billing cycle in which ... you opt out \
+of (or otherwise cause to stop) Auto Pay or Paperless Communications"). A credit that needs both \
+autopay and paperless is one autopay_credit with paperless_required true: it is fully held, not an \
+unhandled rule. A label with the card conditions that also lists a card fee is fully held by these \
+values and card_fee: the program works out which bills get the credit and the fee, so it is not a \
+reason to flag. \
 no_autopay_fee is money added to each bill when the customer is not on automatic payments \
 ("You will incur a fee of $5.00 per billing period if you are not enrolled in Autopay", \
 "Autopay Breakage Fee: $5.00 per billing cycle if automatic payment is not successful or customer \
@@ -178,7 +183,10 @@ automatic payments, or paperless billing or electronic delivery of documents ("A
 label that states documents come electronically, with no paper option, is requiring it: "You will \
 receive all contract documents and all other written communications from us via e-mail, text \
 message or other electronic means" makes requires_paperless true. A credit for choosing autopay \
-does not make autopay a requirement.
+does not make autopay a requirement. A paperless plan that also lets the customer ask for a paper \
+copy of a bill by mail ("You will remain eligible to receive the ... Credit even if you ask ... to \
+send you a physical copy of your bill via regular mail") is still a paperless plan: the paper copy \
+changes no charge, the label is not saying two different things, and it is not a reason to flag.
 
 # Flagging a label for a person
 

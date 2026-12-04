@@ -23,6 +23,7 @@
    "amount_dollars": 5.0,
    "card_required": true,
    "first_bill_without_autopay": true,
+   "paperless_required": false,
    "label_wording": "All new accounts will automatically receive this $5.00 credit on their initial invoice as a courtesy grace period. To maintain this credit on subsequent invoices, a valid credit card or debit card must be registered for autopay via the Customer Portal prior to the issuance date of your second monthly invoice."
   },
   "no_autopay_fee": null,
@@ -40,8 +41,8 @@
  },
  "tokens": {
   "input": 4645,
-  "output": 442,
+  "output": 451,
   "cache_write": 0,
-  "cache_read": 6726
+  "cache_read": 6854
  }
 }

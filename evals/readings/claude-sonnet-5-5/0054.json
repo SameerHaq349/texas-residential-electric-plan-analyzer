@@ -23,6 +23,7 @@
    "amount_dollars": 5.0,
    "card_required": true,
    "first_bill_without_autopay": true,
+   "paperless_required": false,
    "label_wording": "Todas las cuentas nuevas recibir\u00e1n autom\u00e1ticamente este cr\u00e9dito de $5.00 en su primera factura como per\u00edodo de gracia de cortes\u00eda. Para seguir recibiendo este cr\u00e9dito en las facturas posteriores, deber\u00e1 registrar una tarjeta de cr\u00e9dito o d\u00e9bito v\u00e1lida para el Pago Autom\u00e1tico a trav\u00e9s del Portal del Cliente antes de la fecha de emisi\u00f3n de su segunda factura mensual."
   },
   "no_autopay_fee": null,
@@ -40,8 +41,8 @@
  },
  "tokens": {
   "input": 5160,
-  "output": 970,
+  "output": 943,
   "cache_write": 0,
-  "cache_read": 6726
+  "cache_read": 6854
  }
 }

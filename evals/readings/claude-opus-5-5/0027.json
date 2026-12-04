@@ -23,6 +23,7 @@
    "amount_dollars": 5.0,
    "card_required": true,
    "first_bill_without_autopay": true,
+   "paperless_required": false,
    "label_wording": "Autopay Discount: $5.00 per billing cycle. The average prices disclosed above reflect a $5.00 monthly credit for enrollment in autopay. All new accounts will automatically receive this $5.00 credit on their initial invoice as a courtesy grace period. To maintain this credit on subsequent invoices, a valid credit card or debit card must be registered for autopay via the Customer Portal prior to the issuance date of your second monthly invoice. If valid card enrollment is not confirmed by that date, the $5.00 credit will be removed from your second and all subsequent invoices until valid card enrollment is successfully completed and remains active with sufficient funds to process recurring payments. Due to extended verification timelines, bank account routing (ACH) registration is not supported for initial setup."
   },
   "no_autopay_fee": null,
@@ -40,8 +41,8 @@
  },
  "tokens": {
   "input": 4645,
-  "output": 935,
+  "output": 950,
   "cache_write": 0,
-  "cache_read": 6726
+  "cache_read": 6854
  }
 }

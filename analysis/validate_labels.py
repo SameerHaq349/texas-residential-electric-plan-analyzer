@@ -66,6 +66,7 @@ def extraction_from_facts(facts: dict) -> LabelExtraction:
                 amount_dollars=item["amount_dollars"],
                 card_required=item.get("card_required", False),
                 first_bill_without_autopay=item.get("first_bill_without_autopay", False),
+                paperless_required=kind == "credit_when_on_autopay_and_paperless",
                 label_wording=item["wording"],
             )
         elif kind == "fee_when_not_on_autopay":

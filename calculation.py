@@ -79,12 +79,15 @@ def usage_charges(label: LabelExtraction, delivery: DeliveryCharges, kwh: float)
 def gets_autopay_credit(credit: AutopayCredit, bill_number: int, shopper: Shopper) -> bool:
     """Whether the shopper gets the autopay credit on this bill.
 
-    Two conditions some labels add (Octopus): every new account gets the credit on the first bill,
-    and from then on it needs a card on autopay, not a bank account.
+    Conditions some labels add. Octopus: every new account gets the credit on the first bill, and
+    from then on it needs a card on autopay, not a bank account. Energy Texas and Rhythm: the
+    credit also needs paperless billing.
     """
     if bill_number == 1 and credit.first_bill_without_autopay:
         return True
     if not shopper.on_autopay:
+        return False
+    if credit.paperless_required and not shopper.on_paperless:
         return False
     return shopper.pays_by_card or not credit.card_required
 

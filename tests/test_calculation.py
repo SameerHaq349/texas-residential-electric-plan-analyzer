@@ -30,12 +30,18 @@ from models import (
 ONCOR_CURRENT = DeliveryCharges(fixed_dollars=4.06, per_kwh_cents=6.8673)
 
 PLAIN_AUTOPAY_CREDIT = AutopayCredit(
-    amount_dollars=5.00, card_required=False, first_bill_without_autopay=False, label_wording="x"
+    amount_dollars=5.00,
+    card_required=False,
+    first_bill_without_autopay=False,
+    paperless_required=False,
+    label_wording="x",
 )
+AUTOPAY_AND_PAPERLESS_CREDIT = PLAIN_AUTOPAY_CREDIT.model_copy(update={"paperless_required": True})
 DEFAULT_SHOPPER = Shopper()  # on autopay, claims credits, pays by card
 NO_AUTOPAY = Shopper(on_autopay=False)
 NO_CLAIMS = Shopper(claims_credits=False)
 NOT_BY_CARD = Shopper(pays_by_card=False)
+NOT_PAPERLESS = Shopper(on_paperless=False)
 
 
 def label(printed, base, tiers, delivery=(4.06, 6.8673), **rules) -> LabelExtraction:
@@ -88,7 +94,7 @@ EXPRESS_FLASH_VALUE_18 = label(  # 0002.pdf: delivery passed through, no numbers
     (20.0, 7.1, 13.1), 0, 12.3267, DeliveryTreatment.PASSED_THROUGH_NOT_PRINTED, usage_credits=[credit(1000, 125.00)]
 )
 RHYTHM_DIGITAL_CHOICE_6 = label(  # 0021.pdf
-    (10.9, 10.9, 11.0), 0, 4.176, autopay_credit=PLAIN_AUTOPAY_CREDIT
+    (10.9, 10.9, 11.0), 0, 4.176, autopay_credit=AUTOPAY_AND_PAPERLESS_CREDIT
 )
 CONSTELLATION_36 = label(  # 0038.pdf: two credits that add together
     (17.8, 13.9, 14.7), 0, 10.12, usage_credits=[credit(1000, 35.00), credit(2000, 15.00)]
@@ -130,7 +136,11 @@ OCTOPUS_SIMPLE_12 = label(  # 0091.pdf: prints 6.97 cents for delivery where oth
     5.3117,
     (4.06, 6.97),
     autopay_credit=AutopayCredit(  # every new account gets it on bill 1; after that it needs a card on autopay
-        amount_dollars=5.00, card_required=True, first_bill_without_autopay=True, label_wording=WORDS
+        amount_dollars=5.00,
+        card_required=True,
+        first_bill_without_autopay=True,
+        paperless_required=False,
+        label_wording=WORDS,
     ),
     card_fee=CardFee(percent=2.0, label_wording=WORDS),
 )
@@ -278,6 +288,17 @@ def test_a_plain_autopay_credit_needs_autopay_only():
     plan = OCTOPUS_SIMPLE_12.model_copy(update={"autopay_credit": PLAIN_AUTOPAY_CREDIT, "card_fee": None})
     assert term_bills(plan, ONCOR_CURRENT, [1000, 1000], NOT_BY_CARD) == pytest.approx([120.85, 120.85])
     assert term_bills(plan, ONCOR_CURRENT, [1000, 1000], NO_AUTOPAY) == pytest.approx([125.85, 125.85])
+    assert term_bills(plan, ONCOR_CURRENT, [1000, 1000], NOT_PAPERLESS) == pytest.approx([120.85, 120.85])
+
+
+def test_autopay_credit_that_also_needs_paperless():
+    # Rhythm at 1,000 kWh: 41.76 + 68.673 + 4.06 = 114.493, and $5 off with autopay and paperless both.
+    def bill(shopper):
+        return term_bills(RHYTHM_DIGITAL_CHOICE_6, ONCOR_CURRENT, [1000], shopper)
+
+    assert bill(DEFAULT_SHOPPER) == pytest.approx([109.493])
+    assert bill(NOT_PAPERLESS) == pytest.approx([114.493])
+    assert bill(NO_AUTOPAY) == pytest.approx([114.493])
 
 
 def test_one_time_fee_lands_in_full_on_the_first_bill():

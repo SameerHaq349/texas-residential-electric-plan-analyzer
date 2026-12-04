@@ -72,9 +72,10 @@ autopay_credit: money taken off each bill while the customer is on automatic pay
 card_required is true when the label says the credit is kept only while a credit or debit card \
 (not a bank account) is registered for automatic payments. first_bill_without_autopay is true when \
 the label says every new account gets the credit on its first bill whether or not it is on \
-automatic payments. Both are false when the label does not say so. A label that sets these \
-conditions and also lists a card fee is held by these values and card_fee together; that is not a \
-reason to flag.
+automatic payments. paperless_required is true when the label says the credit is given only while \
+the customer is also on paperless billing or paperless communications. Each is false when the \
+label does not say so. A label that sets these conditions, with or without a card fee, is held by \
+these values and card_fee together; that is not a reason to flag.
 
 no_autopay_fee: money added to each bill when the customer is not on automatic payments.
 

@@ -109,6 +109,13 @@ card fee. The autopay credit carries two yes/no values for this (`card_required`
 autopay, by card) every bill has $5 off and the 2% fee: about $2.40 a month at 1,000 kWh. The fee
 is more than the credit on a bill over $250; whether to price the cheaper choice is for Step 7.
 
+**Energy Texas's and Rhythm's autopay and paperless credit** (handled in the model, 2026-12-04).
+The $5 credit is not applied in a billing cycle where the customer has stopped autopay or
+paperless communications. The autopay credit carries a third yes/no value for this
+(`paperless_required`), the shopper is assumed to be on paperless, and the bill calculation gives
+the credit only when both hold. The label also lets the customer ask for a paper copy of a bill
+by mail without losing the credit; that changes no charge.
+
 ## What the extraction will have to cope with (for the Step 3 prompt)
 
 - **Rates printed in dollars per kWh**, not cents: Atlantex, AE Texas, Southern Federal, Ranchero

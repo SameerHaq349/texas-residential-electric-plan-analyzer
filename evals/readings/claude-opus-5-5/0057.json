@@ -23,7 +23,8 @@
    "amount_dollars": 5.0,
    "card_required": false,
    "first_bill_without_autopay": false,
-   "label_wording": "Auto Pay & Paperless Credit: $5.00 per month"
+   "paperless_required": true,
+   "label_wording": "Auto Pay & Paperless Credit: $5.00 per month. The Auto Pay and Paperless Communication Credit will not be applied to any billing cycle in which any of the following occur: (1) you opt out of (or otherwise cause to stop) Auto Pay or Paperless Communications,(2) you fail to maintain a valid email address on file, or (3) your most recent invoice becomes overdue due to Auto Pay failure resulting from either a lack of funds or incorrect payment information."
   },
   "no_autopay_fee": null,
   "one_time_fees": [],
@@ -37,8 +38,8 @@
  },
  "tokens": {
   "input": 3151,
-  "output": 834,
+  "output": 929,
   "cache_write": 0,
-  "cache_read": 6726
+  "cache_read": 6854
  }
 }
