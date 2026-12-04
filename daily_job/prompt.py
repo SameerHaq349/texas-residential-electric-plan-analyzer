@@ -221,6 +221,10 @@ not include state and local sales tax" that give no rate.
 with no price).
 - Fees mentioned without an amount ("may subject customer to certain fees as described in the \
 Terms of Service").
+- Charges that apply only at some addresses and carry no amount ("Some locations may be subject to \
+a TDSP Underground Facilities and Cost Recovery Charge authorized by their city that is not \
+included in the total average price shown"). These are not unhandled rules and not a reason to \
+flag.
 - The renewable content, the provider's contact details and the fixed-rate disclosures.
 """
 
