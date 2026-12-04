@@ -43,6 +43,7 @@ PRICES = {
     "claude-fable-5-2": (8.00, 40.00, 10.00, 0.20),
     "claude-opus-5-5": (4.00, 20.00, 5.00, 0.20),
     "claude-sonnet-5-5": (2.00, 10.00, 2.50, 0.10),
+    "claude-haiku-5-5": (0.10, 0.50, 0.125, 0.01),  # not a reader; a candidate for the pipeline (Step 5)
 }
 
 

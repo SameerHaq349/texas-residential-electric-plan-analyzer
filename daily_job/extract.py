@@ -30,11 +30,17 @@ def make_client() -> anthropic.Anthropic:
 def extract_label(client: anthropic.Anthropic, pdf: bytes, utility: str) -> LabelExtraction:
     """`utility` is the plan's utility as Power to Choose names it. A label that covers several
     utilities' areas is read for that one."""
+    return ask_claude(client, pdf, utility).parsed_output
+
+
+def ask_claude(client: anthropic.Anthropic, pdf: bytes, utility: str, model: str = MODEL, effort: str = EFFORT):
+    """Send one label and return Claude's whole response: the filled-in model is in
+    `.parsed_output`, the token counts in `.usage`. The evals call this to try other models."""
     try:
         response = client.messages.parse(
-            model=MODEL,
+            model=model,
             max_tokens=MAX_TOKENS,
-            output_config={"effort": EFFORT},
+            output_config={"effort": effort},
             output_format=LabelExtraction,
             # The prompt is the same for every label, so it is marked for caching.
             system=[{"type": "text", "text": PROMPT, "cache_control": {"type": "ephemeral"}}],
@@ -68,4 +74,4 @@ def extract_label(client: anthropic.Anthropic, pdf: bytes, utility: str) -> Labe
         raise ExtractionError("the answer was cut off before it was complete")
     if response.parsed_output is None:
         raise ExtractionError("the answer did not contain the model")
-    return response.parsed_output
+    return response

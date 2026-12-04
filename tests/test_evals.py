@@ -234,3 +234,48 @@ def test_the_calculation_reproduces_the_printed_prices_of_every_eval():
             assert not check.passed, f"{path.stem} now passes: take it off the list"
         else:
             assert check.passed, f"{path.stem}: printed {check.printed}, calculated {check.calculated}"
+
+
+# --- Step 5: scoring the pipeline's extraction against the evals ------------------------------
+
+
+def test_a_run_is_scored_field_by_field_against_the_evals(tmp_path):
+    from evals.run_evals import score_run, write_results
+
+    expected, runs = tmp_path / "expected", tmp_path / "runs"
+    folder = runs / "claude-haiku-5-5_medium_abc12345"
+    expected.mkdir()
+    folder.mkdir(parents=True)
+    tokens = {"input": 1_000_000, "output": 0, "cache_write": 0, "cache_read": 0}
+
+    def save_answer(name, answer, error=None):
+        saved = {"label": answer and answer.model_dump(mode="json"), "error": error, "tokens": answer and tokens}
+        (folder / f"{name}.json").write_text(json.dumps(saved))
+
+    for name in ("0000", "0001", "0002"):
+        (expected / f"{name}.json").write_text(json.dumps(label(name).model_dump(mode="json")))
+    save_answer("0000", label("0000"))  # right
+    save_answer("0001", label("0001").model_copy(update={"flagged": True, "flag_reason": "odd"}))  # over-flagged
+    save_answer("0002", None, "the answer was cut off before it was complete")  # no answer
+    save_answer("0003", label("0003"))  # not an eval: ignored
+
+    score = score_run(folder, expected)
+    assert score["labels"] == 3
+    assert score["wrong"] == {"0001": {"flagged": {"expected": False, "got": True}}}
+    assert score["failed"] == {"0002": "the answer was cut off before it was complete"}
+    assert score["price_check_failed"] == []
+    assert score["cost"] == pytest.approx(0.20)  # two answers of a million input tokens at $0.10
+
+    results = write_results(runs, expected)
+    assert "## claude-haiku-5-5, effort medium, prompt `abc12345`" in results
+    assert "- Every concrete field right: 1" in results
+    assert "- `flagged`: 1 (0001)" in results
+    assert "- 0002: no answer" in results
+
+
+def test_the_prompt_id_changes_when_the_prompt_changes(monkeypatch):
+    import evals.run_evals as run_evals
+
+    before = run_evals.prompt_id()
+    monkeypatch.setattr(run_evals, "PROMPT", run_evals.PROMPT + " One more rule.")
+    assert run_evals.prompt_id() != before
