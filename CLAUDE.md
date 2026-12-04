@@ -14,7 +14,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   problem (2026-12-03). Report what it did as an option; never copy it in as the starting point.
 - Work one step of the spec at a time (Steps 1 to 8, in order). At the end of each step: tests
   pass, explain what was built and why in plain words, then stop for review.
-- Commit only when told to.
+- Commit after every change the owner has approved (decided 2026-12-03): one commit per change,
+  with a message that says what changed and why. A change not yet approved stays uncommitted.
+  Never push unless told to.
 - Never read or print `.env`. Never commit `.env` or any personal usage file.
 - Explain every change in plain words. The owner wants to understand each one.
 - Keep it simple. No features, config or abstractions the spec does not ask for.
