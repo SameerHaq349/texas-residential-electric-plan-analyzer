@@ -13,8 +13,10 @@ from pydantic import ValidationError
 from daily_job.prompt import PROMPT, USER_MESSAGE
 from models import LabelExtraction
 
-MODEL = "claude-opus-5-5"
-EFFORT = "medium"  # how hard the model thinks: low, medium, high, xhigh or max. Step 5's evals decide.
+# Chosen in Step 5: the cheapest model that got every eval right (145 of 145, three runs in a row).
+# Before changing the model, the effort or the prompt, run the evals: evals/run_evals.py.
+MODEL = "claude-haiku-5-5"
+EFFORT = "medium"  # how hard the model thinks: low, medium, high, xhigh or max
 MAX_TOKENS = 16000
 
 

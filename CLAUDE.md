@@ -30,7 +30,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - `evals/`: `pdfs/` (the 145 labels), `read_labels.py` + `reader_prompt.py` (three readers fill in
   the model), `readings/` (their answers), `compare.py` (compares them), `expected/` (the evals:
   labels all three agree on, or the owner settled), `settled.json` (the owner's answers where the
-  readers differed), `report.md` (where they differ).
+  readers differed), `report.md` (where they differ), `run_evals.py` (Step 5: runs the pipeline's
+  extraction on every eval and scores it), `runs/` (its saved answers), `results.md` (the scores).
 - `analysis/label_facts/`: one JSON per label, typed in by hand from the label.
 - `analysis/efl-findings.md`: what the labels contain, and the decisions still open.
 - `analysis/validation.csv`: printed vs calculated price for every label.
@@ -42,6 +43,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   replaces the rows in Postgres; do not run it without the owner's say)
 - Build the evals: `uv run python -m evals.read_labels` (calls the API, costs money; only asks for
   answers not already saved), then `uv run python -m evals.compare` (free; writes the evals and report)
+- Score the extraction against the evals: `uv run python -m evals.run_evals claude-haiku-5-5 medium`
+  (calls the API, about $0.13 a run; add `run=2` to repeat). With no arguments it only re-scores
+  what is saved. Run it before changing the model, the effort or the prompt.
 - One-time browser install for label downloads: `uv run playwright install chromium`
 
 ## Decisions so far (full text at the bottom of `docs/SPEC.md`)
@@ -95,3 +99,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   `evals/expected/`, none flagged. The calculation reproduces the printed prices of 144; Spark Sure
   Saver 12 is the known exception. No reader differs from another, or from the Step 1 values, on
   any number.
+- Step 5 (run the extraction against the evals): done. The pipeline uses Haiku 5.5 at medium effort.
+  With the final prompt it got all 145 evals right in three runs in a row ($0.13 a run). Four
+  prompt gaps were found and fixed on the way (`evals/results.md` keeps every run). Sonnet 5.5 got
+  144 of 145 with the first prompt for $1.65; Opus 5.5 was not needed. Waiting for the owner's
+  review before Step 6.
