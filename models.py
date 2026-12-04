@@ -4,7 +4,8 @@ The same day the owner set the rule for a claimed credit's bill number: claimed 
 and approved `card_required` and `first_bill_without_autopay` on `AutopayCredit` for the Octopus labels.
 On 2026-12-04 the owner approved `paperless_required` on `AutopayCredit`, for the Energy Texas and
 Rhythm labels, and `on_paperless` on `Shopper`. The same day the owner asked for `kept_in_plans` on
-`PlanForReview`.)
+`PlanForReview`, and approved the Step 7 models: `BillingPeriod`, `Bill`, `PlanResult` and
+`CalculationResponse`.)
 
 Three models, as the spec asks:
 
@@ -13,7 +14,8 @@ Three models, as the spec asks:
 2. `Plan`: one stored plan. The Power to Choose row + the `LabelExtraction` + the price check.
    It goes into Postgres and comes back out as the same model. A plan that fails along the way is
    stored as a `PlanForReview` instead.
-3. `PlanResult`: a plan with the costs calculated for one shopper. This is what the API sends the UI.
+3. `PlanResult`: a plan with the costs calculated for one shopper. This is what the API sends the UI,
+   inside a `CalculationResponse`.
 
 Standard rules for every value (the field descriptions repeat them, because the descriptions are
 what Claude is shown):
@@ -233,7 +235,7 @@ class PlanForReview(PtcRow):
 
 
 # ---------------------------------------------------------------------------
-# 3. A plan priced for one shopper (sent to the UI). Draft: Step 7 finalises it.
+# 3. A plan priced for one shopper (sent to the UI)
 # ---------------------------------------------------------------------------
 
 
@@ -246,9 +248,20 @@ class Shopper(BaseModel):
     on_paperless: bool = True
 
 
-class MonthlyCost(BaseModel):
-    bill_number: int
-    month: date  # first day of the calendar month the bill is for
+class BillingPeriod(BaseModel):
+    """One row of the shopper's Smart Meter Texas report: a billing period and the kWh used in it."""
+
+    start: date
+    end: date  # the meter is read on this day, and the next period starts on it
+    usage_kwh: float
+
+
+class Bill(BaseModel):
+    """One bill of a plan's term, priced on one of the shopper's billing periods."""
+
+    bill_number: int  # 1 is the first bill of the term
+    period_start: date  # the shopper's billing period, moved forward to when this bill would fall
+    period_end: date
     usage_kwh: float
     cost_dollars: float
 
@@ -264,10 +277,23 @@ class PlanResult(BaseModel):
     renewable_percent: float | None
     cancellation_fee: str | None
     printed_prices: AveragePrices
+    requires_autopay: bool
+    requires_paperless: bool
+    label_read_on: date  # the Texas date the plan's label was read
 
-    # Calculated for this shopper
-    total_cost_dollars: float
-    average_monthly_cost_dollars: float
-    average_price_cents: float  # total cost / total kWh over the term
-    monthly_costs: list[MonthlyCost]
+    # Calculated for this shopper. Dollar amounts are rounded to cents.
+    total_cost_dollars: float  # the sum of the bills
+    average_monthly_cost_dollars: float  # total cost / number of bills
+    average_price_cents: float | None  # total cost / total kWh over the term; null if no kWh was used
+    bills: list[Bill]
     disclaimers: list[str]
+
+
+class CalculationResponse(BaseModel):
+    """What the API sends back for one shopper."""
+
+    utility: str
+    delivery_charges: DeliveryCharges  # the utility's current charges, used on every bill
+    start_date: date
+    usage: list[BillingPeriod]  # the shopper's 12 billing periods, as read from their file
+    plans: list[PlanResult]

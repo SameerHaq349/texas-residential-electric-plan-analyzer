@@ -28,7 +28,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   The same history is in git, one commit per change, each marked as rebuilt.
 - Label PDFs for Step 1: `/Users/sameerhaq/Documents/vua/EFLS` (outside the repo).
 - `models.py`: the pydantic models and the unit rules for every value. Approved; ask before changing.
-- `calculation.py`: all the bill math, including the price check the daily job reuses.
+- `calculation.py`: all the bill math, including the price check the daily job reuses and
+  `price_plan` (one stored plan priced for a shopper, with its disclaimers) for the API.
+- `api/`: `usage.py` (reads the Smart Meter Texas report), `main.py` (FastAPI, `POST /calculate`).
 - `db/schema.sql`: the three Postgres tables (`plans`, `plans_for_review`, `delivery_charges`).
 - `daily_job/`: `ptc.py` (export + filter), `download.py` (labels), `prompt.py` + `extract.py`
   (Claude), `validate.py` (flags; structure checks; label prices against export prices), `store.py`
@@ -54,6 +56,7 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   (calls the API, about $0.13 a run; add `run=2` to repeat). With no arguments it only re-scores
   what is saved. Run it before changing the model, the effort or the prompt.
 - One-time browser install for label downloads: `uv run playwright install chromium`
+- Run the API: `uv run uvicorn api.main:app` (reads the plans from Postgres; calls nothing outside)
 
 ## Decisions so far (full text at the bottom of `docs/SPEC.md`)
 - A label whose wording and arithmetic disagree fails the price check and goes to a review table.
@@ -92,6 +95,11 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - `plans_for_review` is never emptied (2026-12-04): each run adds its rows. The latest run's rows
   are the ones with the same `record_create_timestamp` as the rows in `plans`. `plans` and
   `delivery_charges` hold the latest run only.
+- The API (2026-12-04): the utility comes from the meter id in the shopper's usage file, not an
+  address; a file that is not an Oncor meter's is refused with a message saying version 1 is Oncor
+  only. A plan's bills are whole billing periods from the file: bill 1 is the period the start
+  date falls in, moved forward by whole years, and an N-month term is N bills. The shopper is
+  always priced paying by card. Disclaimers are written by code with fixed wording.
 
 ## Open, waiting for the owner
 - Check each rule's `label_wording` against the PDF's text? Decide after Step 5. (Not built.)
@@ -100,8 +108,6 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   Needs a design.
 
 ## For later steps
-- Step 7: the Smart Meter Texas file is a CSV of billing periods, not calendar months. The draft
-  `MonthlyCost` model assumes calendar months and has to change. The address decides the utility.
 - Step 8: the UI needs a disclaimer that Green Mountain plans are not included because their label
   links do not work (`EXCLUDED_PROVIDERS` in `daily_job/ptc.py`).
 
@@ -143,3 +149,7 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   review: Spark Sure Saver 12 (price check); GoodEnergy 24, SmartGreen 9 and SmartGreen 24 (label
   prices differ from the export's); Octopus Octo Simple 14 (the link does not open a label). No
   download failed for a stored plan, so the keep-the-stored-plan rule has not yet been used for real.
+- Step 7 (the calculation API): built. `POST /calculate` takes the usage file and a start date and
+  returns every stored plan priced on that usage (each bill, total, monthly average, price per
+  kWh, disclaimers). 128 tests pass, including Reliant Power On 7 priced by hand. Checked once
+  against the real database and the owner's own file: 140 plans in 0.3 seconds. Under review.
