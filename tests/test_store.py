@@ -79,6 +79,39 @@ def test_a_new_run_replaces_the_previous_one(db):
     assert load_delivery_charges(db, ONCOR) == DeliveryCharges(fixed_dollars=4.23, per_kwh_cents=7.0)
 
 
+def test_the_review_table_keeps_every_runs_rows(db):
+    facts = load_facts()
+
+    def held(facts, reason):
+        return PlanForReview(
+            **ptc_row(facts).model_dump(),
+            stage=ReviewStage.DOWNLOAD,
+            reasons=[reason],
+            label=None,
+            price_check=None,
+            kept_in_plans=False,
+        )
+
+    replace_all(db, [plan(facts[2])], [held(facts[0], "day one"), held(facts[1], "day one")], ONCOR, ONCOR_CURRENT)
+    replace_all(db, [plan(facts[2])], [held(facts[0], "day two")], ONCOR, ONCOR_CURRENT)
+
+    # Nothing is deleted: the plan held on both days has a row for each day.
+    in_order = "SELECT ptc_id, reasons FROM plans_for_review ORDER BY record_create_timestamp, ptc_id"
+    rows = db.execute(in_order).fetchall()
+    assert rows == [
+        (facts[0]["file"], ["day one"]),
+        (facts[1]["file"], ["day one"]),
+        (facts[0]["file"], ["day two"]),
+    ]
+    # The latest run's rows are the ones stamped with the same time as the plans.
+    assert load_plans_for_review(db) == [held(facts[0], "day two")]
+
+    # A run that holds nothing has no rows for review, though earlier runs' rows are still there.
+    replace_all(db, [plan(facts[2])], [], ONCOR, ONCOR_CURRENT)
+    assert load_plans_for_review(db) == []
+    assert db.execute("SELECT count(*) FROM plans_for_review").fetchone()[0] == 3
+
+
 def test_a_run_with_no_passing_plan_keeps_yesterdays_plans(db):
     facts = load_facts()
     replace_all(db, [plan(f) for f in facts[:5]], [], ONCOR, ONCOR_CURRENT)
@@ -107,14 +140,16 @@ def test_every_row_is_stamped_with_the_time_it_was_inserted(db):
         kept_in_plans=False,
     )
     replace_all(db, [plan(facts[1])], [held], ONCOR, ONCOR_CURRENT)
-    first = {
-        table: db.execute(f"SELECT record_create_timestamp FROM {table}").fetchone()[0]
-        for table in ("plans", "plans_for_review", "delivery_charges")
-    }
-    assert all(stamp is not None for stamp in first.values())
-    assert first["plans"] > NOW  # the time of the insert, not the time the label was read
+    tables = ("plans", "plans_for_review", "delivery_charges")
 
-    # A later run inserts every row again, so every stamp is the later run's.
+    def latest_stamps():
+        return [db.execute(f"SELECT max(record_create_timestamp) FROM {table}").fetchone()[0] for table in tables]
+
+    first = latest_stamps()
+    assert first[0] > NOW  # the time of the insert, not the time the label was read
+    assert first[0] == first[1] == first[2]  # one run, one time
+
+    # A later run's rows carry the later run's time.
     replace_all(db, [plan(facts[1])], [held], ONCOR, ONCOR_CURRENT)
-    for table, stamp in first.items():
-        assert db.execute(f"SELECT record_create_timestamp FROM {table}").fetchone()[0] > stamp
+    second = latest_stamps()
+    assert second[0] == second[1] == second[2] > first[0]

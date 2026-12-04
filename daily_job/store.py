@@ -38,16 +38,19 @@ def replace_all(
     utility: str,
     delivery: DeliveryCharges,
 ) -> None:
-    """Replace yesterday's results with today's, all or nothing.
+    """Write today's results, all or nothing.
 
-    Everything happens in one transaction: if any insert fails, yesterday's rows stay as they were.
-    Postgres stamps each row with the time it was inserted (record_create_timestamp).
+    The plans and the delivery charges replace yesterday's. The plans for review are added to the
+    ones already there: that table keeps every run's rows.
+
+    Everything happens in one transaction: if any insert fails, the tables stay as they were.
+    Postgres stamps each row with the time the transaction started (record_create_timestamp), so
+    every row written by one run carries the same time.
     """
     if not plans:
         raise ValueError("No plan passed today. Yesterday's plans are kept.")
     with conn.transaction():
         conn.execute("DELETE FROM plans")
-        conn.execute("DELETE FROM plans_for_review")
         for plan in plans:
             _insert(conn, "plans", PLAN_COLUMNS, plan)
         for item in for_review:
@@ -80,8 +83,15 @@ def load_stored_plans(conn: psycopg.Connection) -> dict[str, Plan]:
 
 
 def load_plans_for_review(conn: psycopg.Connection) -> list[PlanForReview]:
+    """The plans for review from the latest run: the rows stamped with the same time as the plans."""
     with conn.cursor(row_factory=dict_row) as cur:
-        rows = cur.execute(f"SELECT {', '.join(REVIEW_COLUMNS)} FROM plans_for_review ORDER BY provider, plan_name")
+        rows = cur.execute(
+            f"""
+            SELECT {', '.join(REVIEW_COLUMNS)} FROM plans_for_review
+            WHERE record_create_timestamp = (SELECT max(record_create_timestamp) FROM plans)
+            ORDER BY provider, plan_name
+            """
+        )
         return [PlanForReview.model_validate(row) for row in rows]
 
 

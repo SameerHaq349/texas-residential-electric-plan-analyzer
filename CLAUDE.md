@@ -89,11 +89,14 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Every table has `record_create_timestamp` (when the row was inserted; every run inserts all rows
   again). `plans_for_review.kept_in_plans` is true when the plan is also in `plans` from an earlier
   day's reading of its label.
+- `plans_for_review` is never emptied (2026-12-04): each run adds its rows. The latest run's rows
+  are the ones with the same `record_create_timestamp` as the rows in `plans`. `plans` and
+  `delivery_charges` hold the latest run only.
 
 ## Open, waiting for the owner
 - Check each rule's `label_wording` against the PDF's text? Decide after Step 5. (Not built.)
-- Remembering a person's review decision. The review table is replaced daily, so Spark Sure
-  Saver 12 and any label whose prices differ from the export's would be flagged again every day.
+- Remembering a person's review decision. `plans_for_review` now keeps every run's rows, so the
+  history is there, but there is nowhere to record what a person decided about a held plan.
   Needs a design.
 
 ## For later steps

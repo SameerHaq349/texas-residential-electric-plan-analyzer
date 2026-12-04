@@ -11,7 +11,8 @@
                   Power to Choose lists                               (validate.py)
 6. Work out Oncor's current delivery charges from today's labels
 7. Price check: recalculate each label's three printed prices         (calculation.py)
-8. Replace yesterday's rows in Postgres with today's                  (store.py)
+8. Replace yesterday's plans in Postgres with today's, and add
+   today's plans for review to the review table                       (store.py)
 
 A plan that fails at any point goes to the review table with the reason, and the job carries on
 with the next plan.
