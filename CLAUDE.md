@@ -102,5 +102,11 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Step 5 (run the extraction against the evals): done. The pipeline uses Haiku 5.5 at medium effort.
   With the final prompt it got all 145 evals right in three runs in a row ($0.13 a run). Four
   prompt gaps were found and fixed on the way (`evals/results.md` keeps every run). Sonnet 5.5 got
-  144 of 145 with the first prompt for $1.65; Opus 5.5 was not needed. Waiting for the owner's
-  review before Step 6.
+  144 of 145 with the first prompt for $1.65; Opus 5.5 was not needed.
+- Step 6 (first full run of the daily job, 2026-12-03 evening): 145 plans in the export, 121 stored,
+  24 for review, in 20 minutes. 20 of the 24 were Reliant, Direct Energy, Cirro and Discount Power,
+  whose sites were down for maintenance during the run; the job needs running again when they are
+  back. The other 4: Octopus Octo Simple 14 (link opens the Spanish label), GoodEnergy 24 (label
+  prices differ from the export's), Spark Sure Saver 12 (price check), Energy Texas No Bull 12
+  (flagged by the extraction; its values match the eval). Open: what to do with a plan whose label
+  cannot be downloaded on a given day (today it drops out of the stored plans).
