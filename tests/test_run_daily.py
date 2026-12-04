@@ -2,7 +2,6 @@
 
 The stand-in "download" returns the label's file name as the PDF, and the stand-in "extract" turns
 that back into the hand-typed values for that label, so real label values flow through the job.
-The stand-in "read_text" gives, as the PDF's text, the wording those values quote.
 """
 
 from datetime import datetime, timezone
@@ -14,7 +13,6 @@ from daily_job.download import DownloadError
 from daily_job.extract import ExtractionError
 from daily_job.ptc import ONCOR
 from daily_job.run_daily import current_delivery_charges, process_plans
-from daily_job.validate import quoted_wordings
 from daily_job.store import load_delivery_charges, load_plans, load_plans_for_review, load_stored_plans, replace_all
 from models import AveragePrices, PtcRow, ReviewStage
 
@@ -48,13 +46,9 @@ def extract(pdf: bytes, utility: str):
     return extraction_from_facts(FACTS[pdf.decode()])
 
 
-def read_text(pdf: bytes) -> str:
-    return "\n".join(wording for _, wording in quoted_wordings(extract(pdf, ONCOR)))
-
-
 def test_all_145_labels_go_through_and_only_spark_is_held():
     rows = [row_for(file) for file in FACTS]
-    plans, for_review, delivery = process_plans(rows, download, extract, read_text=read_text)
+    plans, for_review, delivery = process_plans(rows, download, extract)
 
     assert delivery == ONCOR_CURRENT
     assert len(plans) == 144
@@ -85,7 +79,7 @@ def test_a_failed_plan_goes_to_review_and_the_rest_carry_on():
     }
     files = list(FACTS)[:12]
     rows = [row_for(file, **changes.get(file, {})) for file in files]
-    plans, for_review, _ = process_plans(rows, flaky_download, flaky_extract, read_text=read_text)
+    plans, for_review, _ = process_plans(rows, flaky_download, flaky_extract)
 
     held = ["0001.pdf", "0002.pdf", "0003.pdf", "0004.pdf", "0006.pdf"]
     assert [plan.ptc_id for plan in plans] == [file for file in files if file not in held]
@@ -110,24 +104,6 @@ def test_a_failed_plan_goes_to_review_and_the_rest_carry_on():
     assert by_id["0006.pdf"].stage == ReviewStage.VALIDATION
     assert by_id["0006.pdf"].reasons == ["the extraction flagged this label: Two energy rates are printed."]
     assert by_id["0006.pdf"].label.flagged
-
-
-def test_a_plan_whose_quoted_wording_is_not_in_its_label_goes_to_review():
-    files = [file for file in FACTS if file != "0028.pdf"]
-    with_a_rule = next(file for file in files if quoted_wordings(extract(file.encode(), ONCOR)))
-    kind, wording = quoted_wordings(extract(with_a_rule.encode(), ONCOR))[0]
-
-    def text_without_the_rule(pdf):
-        return "Electricity Facts Label" if pdf == with_a_rule.encode() else read_text(pdf)
-
-    plans, for_review, _ = process_plans([row_for(file) for file in files], download, extract, read_text=text_without_the_rule)
-
-    assert len(plans) == len(files) - 1
-    [held] = for_review
-    assert held.ptc_id == with_a_rule
-    assert held.stage == ReviewStage.VALIDATION
-    assert held.reasons[0] == f'the wording quoted for the {kind} is not in the label\'s text: "{wording}"'
-    assert held.label is not None and not held.kept_in_plans
 
 
 def test_current_delivery_charges_are_the_pair_most_labels_print():
@@ -159,7 +135,7 @@ def test_no_current_delivery_charges_from_fewer_than_five_labels():
 
 def test_the_results_are_stored_and_read_back(db):
     rows = [row_for(file) for file in list(FACTS)[:40]]
-    plans, for_review, delivery = process_plans(rows, download, extract, read_text=read_text)
+    plans, for_review, delivery = process_plans(rows, download, extract)
     replace_all(db, plans, for_review, ONCOR, delivery)
 
     assert {plan.ptc_id for plan in load_plans(db)} == {plan.ptc_id for plan in plans}
@@ -174,7 +150,7 @@ EARLIER = datetime(2026, 12, 3, 18, 0, tzinfo=timezone.utc)  # noon in Texas on 
 
 def stored_earlier(files) -> dict:
     """The plans as an earlier run stored them."""
-    plans, _, _ = process_plans([row_for(file) for file in files], download, extract, read_text=read_text)
+    plans, _, _ = process_plans([row_for(file) for file in files], download, extract)
     return {plan.ptc_id: plan.model_copy(update={"extracted_at": EARLIER}) for plan in plans}
 
 
@@ -191,7 +167,7 @@ def test_a_stored_plan_is_kept_when_its_label_cannot_be_downloaded():
     files = list(FACTS)[:12]
     stored = stored_earlier(files)
     today = [row_for(file, cancellation_fee="150.00") for file in files]  # today's export row is what is stored
-    plans, for_review, _ = process_plans(today, download_fails_for("0001.pdf"), extract, stored, read_text)
+    plans, for_review, _ = process_plans(today, download_fails_for("0001.pdf"), extract, stored)
 
     by_id = {plan.ptc_id: plan for plan in plans}
     assert sorted(by_id) == files
@@ -211,7 +187,7 @@ def test_a_plan_never_stored_goes_to_review_when_its_label_cannot_be_downloaded(
     files = list(FACTS)[:12]
     stored = stored_earlier(files[2:])
     today = [row_for(file) for file in files]
-    plans, for_review, _ = process_plans(today, download_fails_for("0001.pdf"), extract, stored, read_text)
+    plans, for_review, _ = process_plans(today, download_fails_for("0001.pdf"), extract, stored)
 
     assert "0001.pdf" not in {plan.ptc_id for plan in plans}
     [held] = for_review
@@ -224,7 +200,7 @@ def test_a_stored_plan_is_not_kept_when_the_export_no_longer_lists_its_prices():
     stored = stored_earlier(files)
     changed = AveragePrices(kwh_500=20.5, kwh_1000=19.9, kwh_2000=19.6)
     today = [row_for(file, **({"ptc_prices": changed} if file == "0001.pdf" else {})) for file in files]
-    plans, for_review, _ = process_plans(today, download_fails_for("0001.pdf"), extract, stored, read_text)
+    plans, for_review, _ = process_plans(today, download_fails_for("0001.pdf"), extract, stored)
 
     assert "0001.pdf" not in {plan.ptc_id for plan in plans}
     [held] = for_review
@@ -239,12 +215,12 @@ def test_kept_labels_do_not_set_the_delivery_charges():
     stored = stored_earlier(files)
     # Every label fails to download: the stored ones could stand in, but none of them is from today.
     with pytest.raises(ValueError, match="No label printed delivery charges today"):
-        process_plans([row_for(file) for file in files], download_fails_for(*files), extract, stored, read_text)
+        process_plans([row_for(file) for file in files], download_fails_for(*files), extract, stored)
 
 
 def test_stored_plans_are_read_back_for_the_fallback_and_one_that_no_longer_fits_is_left_out(db):
     rows = [row_for(file) for file in list(FACTS)[:12]]
-    plans, for_review, delivery = process_plans(rows, download, extract, read_text=read_text)
+    plans, for_review, delivery = process_plans(rows, download, extract)
     replace_all(db, plans, for_review, ONCOR, delivery)
     assert load_stored_plans(db) == {plan.ptc_id: plan for plan in plans}
 

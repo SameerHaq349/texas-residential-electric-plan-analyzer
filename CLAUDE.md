@@ -37,8 +37,7 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   request, and the response types that mirror `models.py`), `src/format.ts` (how values are shown).
 - `db/schema.sql`: the three Postgres tables (`plans`, `plans_for_review`, `delivery_charges`).
 - `daily_job/`: `ptc.py` (export + filter), `download.py` (labels), `prompt.py` + `extract.py`
-  (Claude), `validate.py` (flags; structure checks; label prices against export prices; each rule's quoted
-  wording against the PDF's text), `store.py`
+  (Claude), `validate.py` (flags; structure checks; label prices against export prices), `store.py`
   (Postgres), `run_daily.py` (runs it all).
 - `evals/`: `pdfs/` (the 145 labels), `read_labels.py` + `reader_prompt.py` (three readers fill in
   the model), `readings/` (their answers), `compare.py` (compares them), `expected/` (the evals:
@@ -108,9 +107,9 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   only. A plan's bills are whole billing periods from the file: bill 1 is the period the start
   date falls in, moved forward by whole years, and an N-month term is N bills. The shopper is
   always priced paying by card. Disclaimers are written by code with fixed wording.
-- The wording check (2026-12-04): each rule's `label_wording` must be in the text inside the label's
-  PDF, ignoring spaces and line breaks. If not, the plan goes to review. Code only, no model. Not
-  run on a plan kept from an earlier day (no PDF).
+- No wording check in version 1 (decided 2026-12-04): checking each rule's `label_wording` against
+  the PDF's text was built, then taken out the same day. It can be added later; the code is in
+  commit `633e21d`.
 - Octopus Octo Simple 14 stays in review (its English listing links to the Spanish label), and
   `kept_in_plans` stays as it is (decided 2026-12-04).
 
@@ -166,6 +165,3 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   assumptions and say Green Mountain is not included. 20 UI tests pass, and the page was used in a browser against the real API with the owner's file
   (140 plans). Choices made by Claude, open to change: AG Grid Community; opens sorted by monthly
   average, lowest first; provider and plan name stay in view when scrolling sideways.
-- 2026-12-04, the wording check: built and tested, 135 Python tests pass. On the saved answers it
-  holds nothing (366 of 366 wordings found); Opus 5.5's readings would have had 14 of 61 held, for
-  quotes joined from two places. It has not yet run in a real daily run.

@@ -13,8 +13,6 @@ from daily_job.prompt import PROMPT
 from evals.compare import EXPECTED_DIR, compare_all, concrete, differing_fields, write_report
 from evals.read_labels import READERS, OutOfCredit, ReaderError, cost_dollars, read_and_save, read_label, reading_path
 from evals.reader_prompt import READER_PROMPT
-from daily_job.validate import label_text, quoted_wordings, wording_problems
-from evals.read_labels import PDFS_DIR
 from models import LabelExtraction, UsageCredit
 
 FACTS = {facts["file"].removesuffix(".pdf"): facts for facts in load_facts()}
@@ -236,17 +234,6 @@ def test_the_calculation_reproduces_the_printed_prices_of_every_eval():
             assert not check.passed, f"{path.stem} now passes: take it off the list"
         else:
             assert check.passed, f"{path.stem}: printed {check.printed}, calculated {check.calculated}"
-
-
-def test_the_wording_every_eval_quotes_is_in_the_text_of_its_pdf():
-    checked = 0
-    for path in sorted(EXPECTED_DIR.glob("*.json")):
-        expected = LabelExtraction(**json.loads(path.read_text()))
-        if quoted_wordings(expected):
-            text = label_text((PDFS_DIR / f"{path.stem}.pdf").read_bytes())
-            assert wording_problems(expected, text) == [], path.stem
-            checked += 1
-    assert checked == 48
 
 
 # --- Step 5: scoring the pipeline's extraction against the evals ------------------------------
