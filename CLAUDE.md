@@ -33,6 +33,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - `api/`: `usage.py` (reads the Smart Meter Texas report), `main.py` (FastAPI, `POST /calculate`; also
   serves the built page from `ui/dist` when it exists).
 - `Dockerfile` + `.dockerignore`: the hosted web service (the API and the page in one image).
+- `Dockerfile.daily_job`: the daily job as a hosted scheduled job (the job's code and a windowless
+  browser for the label downloads).
 - `ui/`: the React page (Vite, TypeScript, AG Grid Community). `src/App.tsx` (the form, the summary,
   the notes), `src/PlanGrid.tsx` + `src/columns.tsx` (the grid and its columns), `src/rows.ts` +
   `src/BillsDetail.tsx` (the row that opens below a clicked plan with each bill), `src/api.ts` (the
@@ -68,6 +70,8 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - UI tests: in `ui/`, `npm test`. Type-check and build: `npm run build`.
 - The hosted service, on this machine: `docker build -t plan-analyzer .`, then
   `docker run -p 8000:8000 -e DATABASE_URL plan-analyzer` with `DATABASE_URL` set in the shell.
+- The daily job's image: `docker build -f Dockerfile.daily_job -t plan-analyzer-daily-job .`. Running
+  it runs the daily job against whatever database it is given; do not run it without the owner's say.
 
 ## Decisions so far (full text at the bottom of `docs/SPEC.md`)
 - A label whose wording and arithmetic disagree fails the price check and goes to a review table.
@@ -178,3 +182,22 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   one web service. 130 Python tests pass. The image was built and run on the owner's machine: the
   page loads and a calculation with the owner's file returns 140 plans. Under review. Next: the
   Neon database, the Render service, the daily job as a cron job, then the schedule.
+- Hosting, step 2 of 5 (2026-12-05): the Neon database (AWS US East 2, Ohio) has the three tables
+  and a copy of the latest local run (140 plans, 5 for review, the delivery rate). The web service's
+  Docker image, run on the owner's machine against Neon, returned the same 140 priced plans as the
+  local database. The local `.env` still points at the local database; the Neon address is in no
+  file. Neon's tool (`npx neon@latest`) is signed in on the owner's machine. Next: the Render
+  service, in Ohio.
+- Hosting, step 3 of 5 (2026-12-05): the Render web service is live on the free plan at
+  https://texas-residential-electric-plan-analyzer.onrender.com/ (the page at `/`, the API at
+  `/calculate`). Checked with a made-up report: page, calculation (140 plans, same answers as
+  local), the not-Oncor refusal, HTTPS. Render compresses the script, so no compression was added.
+  The service has `DATABASE_URL` only. Next: the daily job as a Render cron job, then the schedule.
+  Before the link is shared: move the service to the paid always-on plan.
+- Hosting, step 4 of 5, first part (2026-12-05): `Dockerfile.daily_job` built and tested on the
+  owner's machine with no Anthropic call and no database write. In the container, 128 of the day's
+  146 label links downloaded; the 18 failures also fail outside it (AP Gas & Electric refusing,
+  the Just Energy / Tara / Amigo label sites down, Octopus Octo Simple 14). It used 471 MB of a
+  512 MB limit, so the hosted job needs a larger size. Still to do: the owner creates the Render
+  cron job; one trial run with the owner's say; then the schedule.
+

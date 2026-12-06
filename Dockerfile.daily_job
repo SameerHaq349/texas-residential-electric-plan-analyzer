@@ -1,0 +1,39 @@
+# The daily job as a hosted scheduled job (a Render cron job).
+#
+#   docker build -f Dockerfile.daily_job -t plan-analyzer-daily-job .
+#   docker run -e DATABASE_URL -e ANTHROPIC_API_KEY plan-analyzer-daily-job
+#
+# Running it calls the Anthropic API for every label and replaces the plans in the database it is
+# given. The host supplies DATABASE_URL and ANTHROPIC_API_KEY. No secret is copied into the image.
+
+FROM python:3.12-slim
+COPY --from=ghcr.io/astral-sh/uv:0.13.8 /uv /bin/uv
+WORKDIR /app
+
+# The packages first, so a change to the code does not install them all again.
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev
+ENV PATH="/app/.venv/bin:$PATH"
+
+# The browser that opens the label links which are web pages, with the system libraries it needs.
+# Only the windowless build is installed: the job never shows a window.
+# It goes in a folder every user can read, because the job does not run as the administrator.
+# libatomic1 is a system library the browser's installer itself needs and this small base image lacks.
+ENV PLAYWRIGHT_BROWSERS_PATH=/browsers
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && playwright install --with-deps --only-shell chromium \
+    && rm -rf /var/lib/apt/lists/* \
+    && chmod -R a+rX /browsers
+
+# Only what the job imports.
+COPY models.py calculation.py ./
+COPY daily_job/ daily_job/
+
+# Run as an ordinary user, not as the administrator.
+RUN useradd --create-home app
+USER app
+
+# Show each line of progress in the host's log as it is printed.
+ENV PYTHONUNBUFFERED=1
+CMD ["python", "-m", "daily_job.run_daily"]
