@@ -232,3 +232,7 @@ Dated notes from the owner. The text above is never edited; where a note differs
   - The hosted site serves the 143 plans.
 - Hosting, step 5: the owner turned the daily schedule on (the Render cron job runs at 11:00 UTC every day, which is 5 am Central in winter and 6 am in summer) and moved the web service to the paid always-on plan, both on the evening of 2026-12-05. The first scheduled run is due on the morning of 2026-12-06.
 
+**2026-12-06**
+
+- The first scheduled run of the daily job ran by itself at 5:00 am Central and wrote its results at 5:41 am: 146 plans in the export, 143 stored, 25 review rows. 121 labels were read that morning. 22 plans were kept from an earlier reading because their labels did not download: the same 17 as the evening before (AP Gas & Electric, Just Energy, Tara, Amigo), and Reliant's 5, whose links opened a web page that was not a label during the run. A Reliant label downloaded normally from the owner's machine four hours later, and from Render the evening before, so that looks like a passing condition on Reliant's site at that hour; one run is not enough to say. The three plans held and not priced are unchanged: Octopus Octo Simple 14, GoodEnergy 24 and Spark Sure Saver 12.
+

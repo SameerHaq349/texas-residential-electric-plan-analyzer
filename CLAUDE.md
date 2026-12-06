@@ -215,4 +215,10 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
 - Hosting, step 5 of 5 (2026-12-05 evening): the owner turned the daily schedule on (11:00 UTC) and
   moved the web service to the paid plan. First scheduled run due 2026-12-06 morning; not yet
   confirmed.
+- 2026-12-06, the first scheduled run: ran by itself at 5:00 am Central, results written 5:41 am.
+  146 in the export, 143 stored (121 read that morning, 22 kept), 25 review rows. Kept: the same 17
+  as the evening before, plus Reliant's 5 (their links opened a page that was not a label during
+  the run; a Reliant label downloaded normally from the owner's machine four hours later). If
+  Reliant fails again at that hour, propose a later run time. AP Gas & Electric still answers 403
+  and the Just Energy / Tara / Amigo label sites are still down.
 
