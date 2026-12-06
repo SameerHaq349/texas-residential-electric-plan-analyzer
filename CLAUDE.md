@@ -125,6 +125,11 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   plan before the link is shared); the daily job as a Render cron job, with one trial run first and
   the owner's computer as the fallback. No call limit and no own web address in version 1. Only the
   owner creates accounts and enters secrets; Claude never sees them.
+- Where it runs (2026-12-05): the site is https://texas-residential-electric-plan-analyzer.onrender.com/
+  (a Render web service on the paid always-on plan, built from `Dockerfile`, branch `v1`). The daily
+  job is a Render cron job (built from `Dockerfile.daily_job`) that runs at 11:00 UTC every day and
+  writes to the Neon database. A push to `v1` may rebuild both. The owner's local `.env` and local
+  database are for development and tests only.
 
 ## Open, waiting for the owner
 - Recording a person's review decision is left out of version 1 (decided 2026-12-04): review is
@@ -207,4 +212,7 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   time: 17 plans kept from the 2026-12-04 reading. The other 3 for review: Octopus Octo Simple 14,
   GoodEnergy 24, Spark Sure Saver 12. Left: the owner sets the real schedule, and moves the web
   service to the paid plan before sharing the link.
+- Hosting, step 5 of 5 (2026-12-05 evening): the owner turned the daily schedule on (11:00 UTC) and
+  moved the web service to the paid plan. First scheduled run due 2026-12-06 morning; not yet
+  confirmed.
 

@@ -230,4 +230,5 @@ Dated notes from the owner. The text above is never edited; where a note differs
   - The keep-the-stored-plan rule was used for real for the first time: the 17 plans whose labels did not download (AP Gas & Electric, Just Energy, Tara, Amigo) were kept from their 2026-12-04 reading, are listed for review with the download error, and carry the note on the site that their label could not be downloaded on the latest update.
   - The other three review rows: Octopus Octo Simple 14 (the Spanish link), GoodEnergy 24 (label prices differ from the export's) and Spark Sure Saver 12 (price check). SmartGreen 9 and SmartGreen 24, held on 2026-12-04, are now stored.
   - The hosted site serves the 143 plans.
+- Hosting, step 5: the owner turned the daily schedule on (the Render cron job runs at 11:00 UTC every day, which is 5 am Central in winter and 6 am in summer) and moved the web service to the paid always-on plan, both on the evening of 2026-12-05. The first scheduled run is due on the morning of 2026-12-06.
 
