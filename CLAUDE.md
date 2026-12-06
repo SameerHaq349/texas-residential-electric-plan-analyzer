@@ -200,4 +200,11 @@ Version 1: Oncor, fixed rate, not time-of-use, not prepaid.
   the Just Energy / Tara / Amigo label sites down, Octopus Octo Simple 14). It used 471 MB of a
   512 MB limit, so the hosted job needs a larger size. Still to do: the owner creates the Render
   cron job; one trial run with the owner's say; then the schedule.
+- Hosting, step 4 of 5, the trial run (2026-12-05 evening): the Render cron job ran once, started
+  by the owner, in 38 minutes: 146 plans in the export, 143 stored on Neon, 20 review rows. Render
+  downloaded the same 128 labels as the owner's machine that day and failed on the same 18, so no
+  site refused Render in particular. The keep-the-stored-plan rule was used for real for the first
+  time: 17 plans kept from the 2026-12-04 reading. The other 3 for review: Octopus Octo Simple 14,
+  GoodEnergy 24, Spark Sure Saver 12. Left: the owner sets the real schedule, and moves the web
+  service to the paid plan before sharing the link.
 
