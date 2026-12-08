@@ -21,6 +21,14 @@ export function day(isoDate: string): string {
   });
 }
 
+/** The current month, or the same month a number of years back, shown like "Dec 2026". */
+export function monthAndYear(yearsBack = 0, now: Date = new Date()): string {
+  return new Date(now.getFullYear() - yearsBack, now.getMonth(), 1).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export function yesNo(value: boolean): string {
   return value ? "Yes" : "No";
 }

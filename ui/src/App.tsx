@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from "react";
 
 import { calculate, type CalculationResponse } from "./api";
-import { day, kwh, money, today } from "./format";
+import { day, kwh, money, monthAndYear, today } from "./format";
 import { PlanGrid } from "./PlanGrid";
 
 export function App() {
@@ -38,6 +38,8 @@ export function App() {
         by Oncor.
       </p>
 
+      <ReportInstructions />
+
       <form onSubmit={submit}>
         <label>
           Smart Meter Texas report (CSV file)
@@ -60,6 +62,69 @@ export function App() {
 
       {result && <Results result={result} />}
     </main>
+  );
+}
+
+/** How to get the report from Smart Meter Texas. Open at first; closing it leaves a link that opens it again. */
+function ReportInstructions() {
+  const [open, setOpen] = useState(true);
+  if (!open) {
+    return (
+      <p className="instructions-closed">
+        <button type="button" className="link-button" onClick={() => setOpen(true)}>
+          How to get your Smart Meter Texas report
+        </button>
+      </p>
+    );
+  }
+  return (
+    <aside className="instructions">
+      <button type="button" className="close-button" aria-label="Close" onClick={() => setOpen(false)}>
+        ×
+      </button>
+      <h2>How to get your Smart Meter Texas report</h2>
+      <ol>
+        <li>
+          Create an account on{" "}
+          <a href="https://www.smartmetertexas.com/" target="_blank" rel="noreferrer">
+            smartmetertexas.com
+          </a>
+          . It asks for three things:
+          <ul>
+            <li>
+              Your ESIID, the number for your home&rsquo;s electric connection. Look it up from your address at{" "}
+              <a href="https://www.energybot.com/esid-lookup.html" target="_blank" rel="noreferrer">
+                https://www.energybot.com/esid-lookup.html
+              </a>
+              .
+            </li>
+            <li>
+              Your meter number. It is printed on the front of your electric meter, the device that measures how much
+              electricity your home uses. For a house, the meter is usually on the side of the house. For an apartment,
+              it is in a shared meter room. The number is usually on your electricity bill too.
+            </li>
+            <li>
+              Your retail electricity provider. This is just the company that bills you for your electricity, for
+              example Reliant.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Sign in and go to{" "}
+          <a href="https://www.smartmetertexas.com/dashboard/" target="_blank" rel="noreferrer">
+            https://www.smartmetertexas.com/dashboard/
+          </a>
+          .
+        </li>
+        <li>Set Report Type to &ldquo;Monthly Billing Information&rdquo;.</li>
+        <li>
+          Set the start and end dates to cover the past 12 months. For example, start date {monthAndYear(1)} and end
+          date {monthAndYear()}.
+        </li>
+        <li>Click &ldquo;Submit Update&rdquo;.</li>
+        <li>Click &ldquo;Export My Report&rdquo; to generate a file called MonthlyData.csv.</li>
+      </ol>
+    </aside>
   );
 }
 

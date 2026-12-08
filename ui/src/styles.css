@@ -22,6 +22,58 @@ h1 {
   margin: 0 0 1.25rem;
 }
 
+.instructions {
+  position: relative;
+  max-width: 60rem;
+  box-sizing: border-box;
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 3rem 0.9rem 1.1rem;
+  border: 1px solid #c9d8ea;
+  border-radius: 6px;
+  background: #eef4fb;
+  font-size: 0.9rem;
+}
+
+.instructions h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.instructions ol {
+  margin: 0;
+  padding-left: 1.25rem;
+  line-height: 1.5;
+}
+
+.instructions ul {
+  margin: 0.15rem 0 0.3rem;
+  padding-left: 1.25rem;
+}
+
+.close-button {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  padding: 0.1rem 0.55rem;
+  background: none;
+  color: #1b1f24;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.instructions-closed {
+  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+}
+
+.link-button {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #0b5cad;
+  text-decoration: underline;
+}
+
 form {
   display: flex;
   flex-wrap: wrap;

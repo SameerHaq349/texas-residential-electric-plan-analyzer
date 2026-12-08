@@ -63,6 +63,39 @@ test("the page says what was assumed, and that Green Mountain is not included", 
   expect(results).toHaveTextContent("Green Mountain Energy plans are not included");
 });
 
+test("the steps for getting the report show at first, can be closed, and can be opened again", async () => {
+  render(<App />);
+  const user = userEvent.setup();
+
+  const heading = screen.getByRole("heading", { name: "How to get your Smart Meter Texas report" });
+  expect(heading).toBeInTheDocument();
+  // Six steps, and three things under the first one that the account asks for.
+  expect(screen.getAllByRole("listitem")).toHaveLength(9);
+  expect(screen.getByRole("link", { name: "https://www.energybot.com/esid-lookup.html" })).toHaveAttribute(
+    "href",
+    "https://www.energybot.com/esid-lookup.html",
+  );
+  expect(screen.getByText(/Your meter number/)).toHaveTextContent(
+    "printed on the front of your electric meter, the device that measures how much electricity your home uses",
+  );
+  expect(screen.getByText(/Your meter number/)).toHaveTextContent(
+    "For a house, the meter is usually on the side of the house. For an apartment, it is in a shared meter room.",
+  );
+  expect(screen.getByText(/Your retail electricity provider/)).toHaveTextContent("the company that bills you");
+  expect(screen.getByRole("link", { name: "https://www.smartmetertexas.com/dashboard/" })).toHaveAttribute(
+    "href",
+    "https://www.smartmetertexas.com/dashboard/",
+  );
+  expect(screen.getByText(/Export My Report/)).toHaveTextContent("MonthlyData.csv");
+
+  await user.click(screen.getByRole("button", { name: "Close" }));
+  expect(heading).not.toBeInTheDocument();
+  expect(screen.queryByText(/Export My Report/)).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "How to get your Smart Meter Texas report" }));
+  expect(screen.getByText(/Export My Report/)).toBeInTheDocument();
+});
+
 test("a file the API cannot use shows the API's own message", async () => {
   answerWith(400, { detail: "This version only covers homes served by Oncor. The meter in this report is not an Oncor meter." });
   render(<App />);
