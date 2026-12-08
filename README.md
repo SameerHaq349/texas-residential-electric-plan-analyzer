@@ -1,5 +1,7 @@
 # texas-residential-electric-plan-analyzer
 
+## Demo Video
+[![Texas Electric Plan Analyzer Demo](https://img.youtube.com/vi/HRZP7f1a0Uo/hqdefault.jpg)](https://youtu.be/HRZP7f1a0Uo)
 ## Overview
 
 **texas-residential-electric-plan-analyzer** is a tool built to help residential shoppers in Texas choose the best electricity plan for them.
