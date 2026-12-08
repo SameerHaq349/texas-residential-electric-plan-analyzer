@@ -22,6 +22,7 @@ Most shoppers are short on time, so comparing plans well is nearly impossible, a
    - Example end date: Dec 2026
 5. Click **"Submit Update"**.
 6. Click **"Export My Report"** to generate a file called `MonthlyData.csv`.
+<img width="2048" height="1278" alt="Untitled Design (1)" src="https://github.com/user-attachments/assets/e03ea564-2ab4-4ae9-b58b-164b8a18220f" />
 
 ## MVP Scope
 
@@ -60,3 +61,9 @@ Future plans:
 ### Markets
 
 The tool currently supports only the Texas market. Since this would be useful in other deregulated markets, we plan to explore supporting them in the future.
+
+## Architecture
+<img width="3324" height="1904" alt="image" src="https://github.com/user-attachments/assets/bde606f0-8ff1-4e4a-add6-ee952e0402e1" />
+
+
+
