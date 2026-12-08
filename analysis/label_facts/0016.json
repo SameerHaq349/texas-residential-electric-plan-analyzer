@@ -1,0 +1,31 @@
+{
+  "file": "0016.pdf",
+  "provider": "Express Energy",
+  "plan": "Express Energy Speedy 13",
+  "term_months": 13,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 12.7,
+    "1000": 12.3,
+    "2000": 12.1
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 5.0297
+    }
+  ],
+  "delivery": {
+    "treatment": "passed_through_no_numbers_printed",
+    "fixed_dollars": null,
+    "per_kwh_cents": null
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [
+    "paperless (label: failure to keep a valid email may lead to an 'e-Docs Breakage Fee' described in the Terms of Service; no amount on the label)"
+  ],
+  "notes": ""
+}

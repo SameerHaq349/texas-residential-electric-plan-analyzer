@@ -1,0 +1,39 @@
+{
+  "file": "0019.pdf",
+  "provider": "Energy Texas",
+  "plan": "No Bull 6",
+  "term_months": 6,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 10.9,
+    "1000": 10.9,
+    "2000": 11.0
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 4.176
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [
+    {
+      "kind": "credit_when_on_autopay_and_paperless",
+      "amount_dollars": 5.0,
+      "per": "month",
+      "included_in_printed_prices": true,
+      "wording": "Auto Pay & Paperless Credit: $5.00 per month. The Auto Pay and Paperless Communication Credit will not be applied to any billing cycle in which ... you opt out of (or otherwise cause to stop) Auto Pay or Paperless Communications ..."
+    }
+  ],
+  "requirements": [
+    "paperless product"
+  ],
+  "notes": ""
+}

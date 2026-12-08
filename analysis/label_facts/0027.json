@@ -1,0 +1,46 @@
+{
+  "file": "0027.pdf",
+  "provider": "Octopus Energy",
+  "plan": "Octo Simple 3",
+  "term_months": 3,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 11.2,
+    "1000": 11.3,
+    "2000": 11.3
+  },
+  "base_charge_dollars": 0.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 4.3778
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.97
+  },
+  "usage_credits": [],
+  "other_items": [
+    {
+      "kind": "credit_when_on_autopay",
+      "amount_dollars": 5.0,
+      "per": "billing cycle",
+      "included_in_printed_prices": true,
+      "wording": "Autopay Discount: $5.00 per billing cycle. The average prices disclosed above reflect a $5.00 monthly credit for enrollment in autopay. All new accounts will automatically receive this $5.00 credit on their initial invoice ... To maintain this credit on subsequent invoices, a valid credit card or debit card must be registered for autopay ... bank account routing (ACH) registration is not supported for initial setup.",
+      "card_required": true,
+      "first_bill_without_autopay": true
+    },
+    {
+      "kind": "card_processing_fee",
+      "percent": 2.0,
+      "per": "transaction",
+      "included_in_printed_prices": false,
+      "wording": "What other fees may I be charged? - Credit Card Processing Fee: 2% per transaction"
+    }
+  ],
+  "requirements": [],
+  "notes": "The autopay credit needs a credit or debit card on file (bank account not accepted at setup), and the label lists a 2% credit card processing fee. The label does not say whether the 2% applies to debit cards or to autopay payments."
+}

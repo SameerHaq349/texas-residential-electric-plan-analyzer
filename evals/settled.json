@@ -1,0 +1,32 @@
+{
+ "0028": {
+  "values": {
+   "flagged": false
+  },
+  "why": "Spark Sure Saver 12. One reader flagged it because the printed price looks wrong against the charges. That is the price check's job, not the flag's. Owner, 2026-12-03."
+ },
+ "0032": {
+  "values": {
+   "flagged": false
+  },
+  "why": "SmartEnergy SmartGreen 9. One reader flagged it because the bill a claimed credit lands on depends on when it is claimed. The rule: a claimed credit is taken as claimed as soon as the label allows. Owner, 2026-12-03."
+ },
+ "0033": {
+  "values": {
+   "flagged": false
+  },
+  "why": "SmartEnergy SmartGreen 12. Same as 0032. Owner, 2026-12-03."
+ },
+ "0034": {
+  "values": {
+   "flagged": false
+  },
+  "why": "SmartEnergy SmartGreen 24. Same as 0032. Owner, 2026-12-03."
+ },
+ "0086": {
+  "values": {
+   "flagged": false
+  },
+  "why": "Payless PTC 3 Month. One reader flagged it for 'The price may change at the sole discretion of Payless Power'. The same sentence is on the other two Payless labels, which no reader flagged. Owner, 2026-12-03."
+ }
+}

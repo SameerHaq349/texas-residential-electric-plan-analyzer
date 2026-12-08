@@ -1,0 +1,39 @@
+{
+ "label": {
+  "term_months": 12,
+  "printed_prices": {
+   "kwh_500": 13.7,
+   "kwh_1000": 13.3,
+   "kwh_2000": 13.1
+  },
+  "base_charge_dollars": 0.0,
+  "energy_tiers": [
+   {
+    "from_kwh": 0,
+    "to_kwh": null,
+    "rate_cents": 6.0
+   }
+  ],
+  "delivery_treatment": "printed",
+  "delivery_fixed_dollars": 4.06,
+  "delivery_per_kwh_cents": 6.8673,
+  "usage_credits": [],
+  "minimum_usage_fee": null,
+  "autopay_credit": null,
+  "no_autopay_fee": null,
+  "one_time_fees": [],
+  "one_time_credits": [],
+  "card_fee": null,
+  "requires_autopay": true,
+  "requires_paperless": false,
+  "flagged": false,
+  "flag_reason": null,
+  "unhandled_rules": []
+ },
+ "tokens": {
+  "input": 2615,
+  "output": 496,
+  "cache_write": 0,
+  "cache_read": 6299
+ }
+}

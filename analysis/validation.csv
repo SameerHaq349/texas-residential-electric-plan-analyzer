@@ -1,0 +1,146 @@
+file,provider,plan,term_months,printed_500_avg_price,calculated_500_avg_price,printed_1000_avg_price,calculated_1000_avg_price,printed_2000_avg_price,calculated_2000_avg_price,match
+0000.pdf,True Power,True Value 24,24,12.9,12.8893,12.5,12.4833,12.3,12.2803,yes
+0001.pdf,True Power,True Value 36,36,13.2,13.2293,12.8,12.8233,12.6,12.6203,yes
+0002.pdf,Express Energy,Express Energy Flash Value 18,18,20.0,20.006,7.1,7.1,13.1,13.147,yes
+0003.pdf,Reliant,Reliant Power On 7 plan,7,13.7,13.7089,12.8,12.8029,12.3,12.3499,yes
+0004.pdf,Direct Energy,Auto Pay Texas 7,7,13.7,13.7014,12.8,12.8004,12.3,12.3499,yes
+0006.pdf,True Power,True Value 12,12,12.4,12.4493,12.0,12.0433,11.8,11.8403,yes
+0007.pdf,Cirro Energy,Smart Simple 13,13,13.5,13.4589,13.1,13.0529,12.8,12.8499,yes
+0008.pdf,Discount Power,Saver 13,13,13.5,13.4589,13.1,13.0529,12.8,12.8499,yes
+0009.pdf,Abundance Energy,Confident Renter 6,6,12.4,12.3793,12.0,11.9733,11.8,11.7703,yes
+0010.pdf,Abundance Energy,Confident Renter 12,12,13.4,13.4393,13.0,13.0333,12.8,12.8303,yes
+0011.pdf,Abundance Energy,Straight Forward 12,12,14.0,14.0393,13.1,13.1333,12.7,12.6803,yes
+0012.pdf,Abundance Energy,Straight Forward 24,24,14.4,14.3693,13.5,13.4633,13.0,13.0103,yes
+0013.pdf,Abundance Energy,Straight Forward 36,36,14.7,14.6793,13.8,13.7733,13.3,13.3203,yes
+0014.pdf,Reliant,Reliant Power On 13 plan,13,14.5,14.5089,13.6,13.6029,13.1,13.1499,yes
+0015.pdf,Veteran Energy,Veteran Energy Basic 11,11,12.7,12.709,12.3,12.303,12.1,12.1,yes
+0016.pdf,Express Energy,Express Energy Speedy 13,13,12.7,12.709,12.3,12.303,12.1,12.1,yes
+0017.pdf,Direct Energy,Auto Pay Texas 13,13,14.5,14.5014,13.6,13.6004,13.1,13.1499,yes
+0018.pdf,CleanSky Energy,Embrace Green 6,6,13.4,13.3793,13.0,12.9733,12.8,12.7703,yes
+0019.pdf,Energy Texas,No Bull 6,6,10.9,10.8553,10.9,10.9493,11.0,10.9963,yes
+0020.pdf,Energy Texas,No Bull 3,3,11.4,11.3553,11.4,11.4493,11.5,11.4963,yes
+0021.pdf,Rhythm,Digital Choice 6,6,10.9,10.8553,10.9,10.9493,11.0,10.9963,yes
+0022.pdf,Rhythm,Digital Choice 3,3,11.4,11.3553,11.4,11.4493,11.5,11.4963,yes
+0023.pdf,Varsity Energy,TOUCHDOWN 24,24,13.3,13.2793,12.9,12.8733,12.7,12.6703,yes
+0024.pdf,Frontier Utilities,Frontier Power Saver 3,3,10.5,10.5493,10.1,10.1433,9.9,9.9403,yes
+0025.pdf,SmartEnergy,SmartGreen 3,3,10.9,10.8993,10.0,9.9983,9.5,9.5478,yes
+0026.pdf,Companion Energy,Companion Pro + Perks 3,3,10.5,10.5493,10.1,10.1433,9.9,9.9403,yes
+0027.pdf,Octopus Energy,Octo Simple 3,3,11.2,11.1598,11.3,11.2538,11.3,11.3008,yes
+0028.pdf,Spark Energy,Sure Saver 12,12,18.2,18.1693,7.8,17.7633,12.6,12.5603,NO
+0029.pdf,Budget Power,Prime 12,12,19.2,19.2493,6.3,6.3433,12.4,12.3903,yes
+0030.pdf,Veteran Energy,Veteran Energy Basic 12,12,12.5,12.509,12.1,12.103,11.9,11.9,yes
+0031.pdf,Express Energy,Express Energy Flash Value 12,12,20.0,20.006,7.1,7.1,13.1,13.147,yes
+0032.pdf,SmartEnergy,SmartGreen 9,9,14.0,13.9693,13.1,13.0683,12.6,12.6178,yes
+0033.pdf,SmartEnergy,SmartGreen 12,12,14.7,14.6693,13.8,13.7683,13.3,13.3178,yes
+0034.pdf,SmartEnergy,SmartGreen 24,24,15.0,14.9693,14.1,14.0683,13.6,13.6178,yes
+0035.pdf,Atlantex Power,Fixed Price - Luminous,36,16.5,16.4693,16.1,16.0633,15.9,15.8603,yes
+0036.pdf,Atlantex Power,Fixed Price - Luminous,6,14.4,14.3693,14.0,13.9633,13.8,13.7603,yes
+0037.pdf,Chariot Energy,GridPlus 12,12,19.7,19.7493,6.8,6.8433,12.9,12.8903,yes
+0038.pdf,Constellation,36 Month Residential Fixed Rate with Usage Bill Credit,36,17.8,17.7993,13.9,13.8933,14.7,14.6903,yes
+0039.pdf,Texans Choice Power,Choose 6,6,12.8,12.7693,12.4,12.3633,12.2,12.1603,yes
+0040.pdf,Texans Choice Power,Texas Instant 12,12,27.0,27.0,13.5,13.5,13.8,13.75,yes
+0041.pdf,Texans Choice Power,Choose 12,12,13.4,13.3693,13.0,12.9633,12.8,12.7603,yes
+0042.pdf,Companion Energy,Companion + Perks 6,6,11.4,11.4493,11.0,11.0433,10.8,10.8403,yes
+0043.pdf,Varsity Energy,TOUCHDOWN 12,12,12.5,12.4793,12.1,12.0733,11.9,11.8703,yes
+0044.pdf,Gexa Energy,Gexa Eco Choice 6,6,11.4,11.4493,11.0,11.0433,10.8,10.8403,yes
+0045.pdf,BKV Energy,Daisy 6,6,13.0,12.9793,12.6,12.5733,12.4,12.3703,yes
+0046.pdf,Frontier Utilities,Frontier Power Saver 6,6,11.4,11.4493,11.0,11.0433,10.8,10.8403,yes
+0047.pdf,Frontier Utilities,Frontier Power Saver 12,12,12.7,12.7493,12.3,12.3433,12.1,12.1403,yes
+0048.pdf,Octopus Energy,Octo Simple 6,6,11.3,11.3202,11.4,11.4142,11.5,11.4612,yes
+0049.pdf,Spark Energy,Choose 3,3,11.5,11.4693,11.1,11.0633,10.9,10.8603,yes
+0050.pdf,Rhythm,Digital Choice 24,24,13.4,13.3553,13.4,13.4493,13.5,13.4963,yes
+0051.pdf,Companion Energy,Companion + Perks 12,12,12.7,12.7493,12.3,12.3433,12.1,12.1403,yes
+0052.pdf,Rhythm,Digital Choice 36,36,14.5,14.4553,14.5,14.5493,14.6,14.5963,yes
+0053.pdf,Octopus Energy,Octo Simple 18,18,13.6,13.614,13.7,13.708,13.8,13.755,yes
+0054.pdf,Octopus Energy,Octo Simple 14,14,12.1,12.128,12.2,12.222,12.3,12.269,yes
+0055.pdf,AE Texas,Fixed Price - Smarter Secure,6,12.4,12.3693,12.0,11.9633,11.8,11.7603,yes
+0056.pdf,BKV Energy,Daisy 9,9,14.0,14.0333,13.6,13.6273,13.4,13.4243,yes
+0057.pdf,Rhythm,Digital Choice 12,12,12.0,11.9553,12.0,12.0493,12.1,12.0963,yes
+0058.pdf,Energy Texas,No Bull 24,24,13.4,13.3553,13.4,13.4493,13.5,13.4963,yes
+0059.pdf,Energy Texas,No Bull 36,36,14.5,14.4553,14.5,14.5493,14.6,14.5963,yes
+0060.pdf,Energy Texas,No Bull 12,12,12.0,11.9553,12.0,12.0493,12.1,12.0963,yes
+0061.pdf,AE Texas,Fixed Price - Smarter Secure,36,14.5,14.4693,14.1,14.0633,13.9,13.8603,yes
+0062.pdf,Think Energy,Think Clean 12,12,15.3,15.3093,14.4,14.4083,14.0,13.9578,yes
+0063.pdf,Think Energy,Think Clean 24,24,16.0,15.9693,15.1,15.0683,14.6,14.6178,yes
+0064.pdf,Think Energy,Think Basic 3,3,11.1,11.0993,10.2,10.1983,9.7,9.7478,yes
+0065.pdf,Budget Power,No Gimmicks 18,18,12.5,12.4503,12.0,12.0443,11.8,11.8413,yes
+0066.pdf,Budget Power,No Gimmicks 36,36,13.3,13.3433,12.9,12.9373,12.7,12.7343,yes
+0067.pdf,Budget Power,No Gimmicks 24,24,13.0,13.0433,12.6,12.6373,12.4,12.4343,yes
+0068.pdf,Budget Power,No Gimmicks 12,12,12.5,12.4503,12.0,12.0443,11.8,11.8413,yes
+0069.pdf,Infuse Energy,Essential Infusion 36,36,14.1,14.0503,13.4,13.4443,13.1,13.1413,yes
+0070.pdf,Infuse Energy,Essential Infusion 24,24,13.8,13.8453,13.2,13.2393,12.9,12.9363,yes
+0071.pdf,Infuse Energy,Essential Infusion 12,12,13.6,13.5703,13.0,12.9643,12.7,12.6613,yes
+0072.pdf,Infuse Energy,Essential Infusion 6,6,13.0,13.0153,12.4,12.4093,12.1,12.1063,yes
+0073.pdf,Infuse Energy,Essential Infusion 3,3,13.2,13.1983,12.6,12.5923,12.3,12.2893,yes
+0074.pdf,AP Gas & Electric,SimpleSaver 3,3,19.1,19.1063,6.2,6.2003,12.2,12.2473,yes
+0075.pdf,AP Gas & Electric,True Classic 14,14,13.1,13.1063,12.7,12.7003,12.5,12.4973,yes
+0076.pdf,Just Energy,Basics PTC - 24,24,15.9,15.8793,15.5,15.4733,15.3,15.2703,yes
+0077.pdf,AP Gas & Electric,SimpleSaver 12,12,19.2,19.2063,6.3,6.3003,12.3,12.3473,yes
+0078.pdf,AP Gas & Electric,True Classic 24,24,13.6,13.6063,13.2,13.2003,13.0,12.9973,yes
+0079.pdf,AP Gas & Electric,True Classic 12,12,13.2,13.2063,12.8,12.8003,12.6,12.5973,yes
+0080.pdf,Tara Energy,Basics PTC - 24,24,15.9,15.8793,15.5,15.4733,15.3,15.2703,yes
+0081.pdf,Amigo Energy,Basics PTC - 24,24,15.9,15.8793,15.5,15.4733,15.3,15.2703,yes
+0082.pdf,Just Energy,Basics PTC - 60,60,15.9,15.8793,15.5,15.4733,15.3,15.2703,yes
+0084.pdf,Payless Power,PTC 12 MONTH - POSTPAID,12,15.2,15.1793,14.8,14.7733,14.6,14.5703,yes
+0085.pdf,Payless Power,PTC 6 MONTH - POSTPAID,6,14.8,14.7793,14.4,14.3733,14.2,14.1703,yes
+0086.pdf,Payless Power,PTC 3 MONTH - POSTPAID,3,12.1,12.0793,11.7,11.6733,11.5,11.4703,yes
+0087.pdf,Cirro Energy,Smart Simple 8,8,13.3,13.2589,12.9,12.8529,12.6,12.6499,yes
+0088.pdf,Discount Power,Saver 8,8,13.3,13.2589,12.9,12.8529,12.6,12.6499,yes
+0089.pdf,TriEagle Energy,TriEagle Energy Simple Savings 12,12,15.7,15.69,15.2,15.195,14.9,14.9475,yes
+0090.pdf,Gexa Energy,Gexa Eco Choice 12,12,12.7,12.7493,12.3,12.3433,12.1,12.1403,yes
+0091.pdf,Octopus Energy,Octo Simple 12,12,12.1,12.0937,12.2,12.1877,12.2,12.2347,yes
+0092.pdf,Revolution Energy,Stars and Stripes 36,36,14.3,14.2503,13.4,13.4443,13.0,13.0413,yes
+0093.pdf,Revolution Energy,Stars and Stripes 24,24,14.0,14.0453,13.2,13.2393,12.8,12.8363,yes
+0094.pdf,Revolution Energy,Stars and Stripes 18,18,14.0,14.0273,13.2,13.2213,12.8,12.8183,yes
+0095.pdf,Revolution Energy,Stars and Stripes 12,12,13.8,13.7703,13.0,12.9643,12.6,12.5613,yes
+0096.pdf,Revolution Energy,Stars and Stripes 9,9,14.1,14.1163,13.3,13.3103,12.9,12.9073,yes
+0097.pdf,BKV Energy,Daisy Green 12,12,14.0,14.0343,13.6,13.6283,13.4,13.4253,yes
+0098.pdf,BKV Energy,Daisy 12,12,14.0,13.9983,13.6,13.5923,13.4,13.3893,yes
+0099.pdf,BKV Energy,Daisy 24,24,14.2,14.1873,13.8,13.7813,13.6,13.5783,yes
+0100.pdf,Southern Federal Power,SoFed Easy Out Fixed - 6,6,12.3,12.301,11.4,11.4,10.9,10.9495,yes
+0101.pdf,Southern Federal Power,SoFed Better Rate - 36,36,15.2,15.2257,14.3,14.3247,13.9,13.8742,yes
+0102.pdf,Southern Federal Power,Try Us Out - 03,3,13.5,13.461,12.6,12.56,12.1,12.1095,yes
+0103.pdf,Southern Federal Power,SoFed Better Rate - 18,18,14.1,14.0505,13.1,13.1495,12.7,12.699,yes
+0104.pdf,Southern Federal Power,SoFed Digital Saver Plus - 12,12,13.1,13.1423,12.7,12.7363,12.5,12.5333,yes
+0105.pdf,Ranchero Power,Ranchero Smart & Fixed - 36,36,15.2,15.2257,14.3,14.3247,13.9,13.8742,yes
+0106.pdf,Ranchero Power,Ranchero Smart & Fixed - 12,12,13.3,13.3238,12.4,12.4228,12.0,11.9723,yes
+0107.pdf,Ranchero Power,Ranchero Cheapskate Power Rate - 03,3,13.5,13.461,12.6,12.56,12.1,12.1095,yes
+0108.pdf,Ranchero Power,Ranchero No Worries - 6,6,12.3,12.301,11.4,11.4,10.9,10.9495,yes
+0109.pdf,Ranchero Power,Ranchero Fixed Prime - 48,48,16.7,16.6757,15.8,15.7747,15.3,15.3242,yes
+0110.pdf,Spark Energy,Choose 6,6,12.8,12.7693,12.4,12.3633,12.2,12.1603,yes
+0111.pdf,GoodCharlie,GoodEnergy 36,36,16.7,16.6693,15.8,15.7683,15.3,15.3178,yes
+0112.pdf,GoodCharlie,GoodEnergy 24,24,15.6,15.6315,14.7,14.7305,14.3,14.28,yes
+0113.pdf,GoodCharlie,GoodEnergy 12,12,15.8,15.7693,14.9,14.8683,14.4,14.4178,yes
+0115.pdf,Reliant,Reliant Power On 18 plan,18,14.5,14.5089,13.6,13.6029,13.1,13.1499,yes
+0116.pdf,Gexa Energy,Gexa Eco Choice 3,3,10.5,10.5493,10.1,10.1433,9.9,9.9403,yes
+0117.pdf,CleanSky Energy,Embrace Green 12,12,13.7,13.6793,13.3,13.2733,13.1,13.0703,yes
+0118.pdf,CleanSky Energy,Embrace Green 24,24,14.1,14.0793,13.7,13.6733,13.5,13.4703,yes
+0119.pdf,Direct Energy,Auto Pay Texas 12,12,14.5,14.5014,13.6,13.6004,13.1,13.1499,yes
+0120.pdf,Direct Energy,Auto Pay Texas 24,24,14.8,14.8014,13.9,13.9004,13.4,13.4499,yes
+0121.pdf,Constellation,7 Month Residential Fixed Rate,7,13.3,13.2993,12.9,12.8933,12.7,12.6903,yes
+0122.pdf,Spark Energy,Choose 15,15,13.7,13.6693,13.3,13.2633,13.1,13.0603,yes
+0123.pdf,Spark Energy,Choose 12,12,13.4,13.3693,13.0,12.9633,12.8,12.7603,yes
+0124.pdf,Direct Energy,Auto Pay Texas 18,18,14.5,14.5014,13.6,13.6004,13.1,13.1499,yes
+0125.pdf,Reliant,Reliant Power On 12 plan,12,14.5,14.5089,13.6,13.6029,13.1,13.1499,yes
+0126.pdf,Reliant,Reliant Power On 24 plan,24,14.8,14.8089,13.9,13.9029,13.4,13.4499,yes
+0127.pdf,Just Energy,Smart Choice - 12,12,23.2,23.1793,10.3,10.2733,16.3,16.3203,yes
+0129.pdf,Tara Energy,Basics PTC - 36,36,15.9,15.8793,15.5,15.4733,15.3,15.2703,yes
+0130.pdf,Amigo Energy,Basics PTC - 36,36,15.9,15.8793,15.5,15.4733,15.3,15.2703,yes
+0131.pdf,Amigo Energy,Power Perks - 12,12,23.2,23.1793,10.3,10.2733,16.3,16.3203,yes
+0132.pdf,Tara Energy,Sustainable Home Bundle - 3,3,10.9,10.9125,10.1,10.0899,9.7,9.6786,yes
+0133.pdf,Tara Energy,Value Choice - 12,12,23.2,23.1793,10.3,10.2733,16.3,16.3203,yes
+0135.pdf,Amigo Energy,Sustainable Lifestyle - 3,3,10.9,10.9125,10.1,10.0899,9.7,9.6786,yes
+0136.pdf,Discount Power,Saver 24,24,13.9,13.8589,13.5,13.4529,13.2,13.2499,yes
+0137.pdf,Chariot Energy,Chariot Choice 24,24,13.3,13.3493,12.9,12.9433,12.7,12.7403,yes
+0138.pdf,Chariot Energy,Chariot Choice 36,36,13.7,13.7493,13.3,13.3433,13.1,13.1403,yes
+0139.pdf,Discount Power,Saver 12,12,13.6,13.5589,13.2,13.1529,12.9,12.9499,yes
+0140.pdf,Express Energy,Express Energy Speedy 12,12,12.5,12.509,12.1,12.103,11.9,11.9,yes
+0141.pdf,Constellation,"12 Month Residential Fixed Rate + AC Protection for 2 Units and HVAC Monitoring, Heating System Coverage 2 Units, Water Heater Coverage 1 Unit, with Usage Bill Credit",12,19.5,19.4993,15.6,15.5933,16.4,16.3903,yes
+0142.pdf,Cirro Energy,Smart Simple 18,18,13.6,13.5589,13.2,13.1529,12.9,12.9499,yes
+0143.pdf,Cirro Energy,Smart Simple 24,24,13.9,13.8589,13.5,13.4529,13.2,13.2499,yes
+0144.pdf,Cirro Energy,Smart Simple 12,12,13.6,13.5589,13.2,13.1529,12.9,12.9499,yes
+0145.pdf,Just Energy,Sustainable Living Bundle - 3,3,10.8,10.8125,10.0,9.9899,9.6,9.5786,yes
+0146.pdf,Champion Energy,Champ Saver-12,12,14.4,14.3793,14.0,13.9733,13.8,13.7703,yes
+0147.pdf,Champion Energy,Champ Saver-24,24,14.7,14.6793,14.3,14.2733,14.1,14.0703,yes
+0148.pdf,Discount Power,Saver 18,18,13.6,13.5589,13.2,13.1529,12.9,12.9499,yes
+0149.pdf,Champion Energy,Champ Saver-6,6,14.0,13.9793,13.6,13.5733,13.4,13.3703,yes

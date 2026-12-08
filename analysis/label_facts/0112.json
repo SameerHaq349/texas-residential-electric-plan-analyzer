@@ -1,0 +1,31 @@
+{
+  "file": "0112.pdf",
+  "provider": "GoodCharlie",
+  "plan": "GoodEnergy 24",
+  "term_months": 24,
+  "label_date": "2026-09-23",
+  "printed_avg_price_cents": {
+    "500": 15.6,
+    "1000": 14.7,
+    "2000": 14.3
+  },
+  "base_charge_dollars": 4.95,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 7.8
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.0295
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [
+    "paperless (label: 'This plan requires paperless billing and communication')"
+  ],
+  "notes": "OLDER DELIVERY RATE: this label is dated 23-Sep-2026 and prints Oncor's per-kWh charge as 6.0295 cents, where the labels dated November and December print 6.8673. Its printed prices are only reproduced with 6.0295. Delivery is passed through, so a customer today would be billed Oncor's current rate, not the one on this label."
+}

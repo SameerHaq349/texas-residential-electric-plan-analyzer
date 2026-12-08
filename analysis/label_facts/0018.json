@@ -1,0 +1,31 @@
+{
+  "file": "0018.pdf",
+  "provider": "CleanSky Energy",
+  "plan": "Embrace Green 6",
+  "term_months": 6,
+  "label_date": "2026-11-03",
+  "printed_avg_price_cents": {
+    "500": 13.4,
+    "1000": 13.0,
+    "2000": 12.8
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 5.7
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [
+    "autopay (label: 'Autopay required')"
+  ],
+  "notes": ""
+}

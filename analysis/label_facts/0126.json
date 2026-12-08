@@ -1,0 +1,29 @@
+{
+  "file": "0126.pdf",
+  "provider": "Reliant",
+  "plan": "Reliant Power On 24 plan",
+  "term_months": 24,
+  "label_date": "2026-11-13",
+  "printed_avg_price_cents": {
+    "500": 14.8,
+    "1000": 13.9,
+    "2000": 13.4
+  },
+  "base_charge_dollars": 5.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 6.1296
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": ""
+}

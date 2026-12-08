@@ -1,0 +1,29 @@
+{
+  "file": "0099.pdf",
+  "provider": "BKV Energy",
+  "plan": "Daisy 24",
+  "term_months": 24,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 14.2,
+    "1000": 13.8,
+    "2000": 13.6
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 6.508
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": "Label says the average price per kWh includes the PUC Assessment; no rate is given for it."
+}

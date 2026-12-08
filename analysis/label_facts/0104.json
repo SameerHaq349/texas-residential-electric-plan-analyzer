@@ -1,0 +1,31 @@
+{
+  "file": "0104.pdf",
+  "provider": "Southern Federal Power",
+  "plan": "SoFed Digital Saver Plus - 12",
+  "term_months": 12,
+  "label_date": "2026-11-05",
+  "printed_avg_price_cents": {
+    "500": 13.1,
+    "1000": 12.7,
+    "2000": 12.5
+  },
+  "base_charge_dollars": 0.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 5.463
+    }
+  ],
+  "delivery": {
+    "treatment": "passed_through_no_numbers_printed",
+    "fixed_dollars": null,
+    "per_kwh_cents": null
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [
+    "restricted product: 'not available for customers represented by a 3rd party client agent broker'"
+  ],
+  "notes": "Energy charge is printed in dollars per kWh (0.05463) and converted here to cents. Delivery lines read '$--' with a link to the provider's website for current charges. The printed prices sit away from their labels in the PDF's text."
+}

@@ -1,0 +1,29 @@
+{
+  "file": "0149.pdf",
+  "provider": "Champion Energy",
+  "plan": "Champ Saver-6",
+  "term_months": 6,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 14.0,
+    "1000": 13.6,
+    "2000": 13.4
+  },
+  "base_charge_dollars": 0.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 6.3
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": "Label says the price includes the PUC Assessment; no rate is given for it."
+}

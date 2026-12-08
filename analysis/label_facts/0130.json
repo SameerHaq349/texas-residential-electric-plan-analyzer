@@ -1,0 +1,29 @@
+{
+  "file": "0130.pdf",
+  "provider": "Amigo Energy",
+  "plan": "Basics PTC - 36",
+  "term_months": 36,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 15.9,
+    "1000": 15.5,
+    "2000": 15.3
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 8.2
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": "No base charge line on the label. 'The average price per kWh does not include JustGreen charge' (an optional add-on)."
+}

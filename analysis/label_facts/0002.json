@@ -1,0 +1,37 @@
+{
+  "file": "0002.pdf",
+  "provider": "Express Energy",
+  "plan": "Express Energy Flash Value 18",
+  "term_months": 18,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 20.0,
+    "1000": 7.1,
+    "2000": 13.1
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 12.3267
+    }
+  ],
+  "delivery": {
+    "treatment": "passed_through_no_numbers_printed",
+    "fixed_dollars": null,
+    "per_kwh_cents": null
+  },
+  "usage_credits": [
+    {
+      "min_kwh": 1000,
+      "amount_dollars": 125.0,
+      "wording": "Monthly Bill Credit: $125.00 Per billing cycle > 999 kWh"
+    }
+  ],
+  "other_items": [],
+  "requirements": [
+    "paperless (label: failure to keep a valid email may lead to an 'e-Docs Breakage Fee' described in the Terms of Service; no amount on the label)"
+  ],
+  "notes": ""
+}

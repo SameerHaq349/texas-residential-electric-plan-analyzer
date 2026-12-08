@@ -1,0 +1,44 @@
+{
+  "file": "0127.pdf",
+  "provider": "Just Energy",
+  "plan": "Smart Choice - 12",
+  "term_months": 12,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 23.2,
+    "1000": 10.3,
+    "2000": 16.3
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 15.5
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [
+    {
+      "min_kwh": 1000,
+      "amount_dollars": 125.0,
+      "wording": "Smart Choice Credit: $125.00 if your usage on this plan is equal or greater than 1000 kWh per bill cycle."
+    }
+  ],
+  "other_items": [
+    {
+      "kind": "minimum_usage_fee",
+      "amount_dollars": 4.99,
+      "applies_when_usage_below_kwh": 400,
+      "per": "billing cycle",
+      "included_in_printed_prices": false,
+      "wording": "A Minimum Usage Fee of $4.99 will apply to billing cycles less than 400 kWh."
+    }
+  ],
+  "requirements": [],
+  "notes": "No base charge line on the label. 'The credit may not apply during billing cycles with partial usage billed under this contract due to the contract's start or end dates.' 'The average price per kWh does not include JustGreen charge' (an optional add-on). The minimum usage fee cannot be seen in the printed prices because 500 kWh is above its 400 kWh limit."
+}

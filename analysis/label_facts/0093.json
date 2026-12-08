@@ -1,0 +1,51 @@
+{
+  "file": "0093.pdf",
+  "provider": "Revolution Energy",
+  "plan": "Stars and Stripes 24",
+  "term_months": 24,
+  "label_date": "2026-11-16",
+  "printed_avg_price_cents": {
+    "500": 14.0,
+    "1000": 13.2,
+    "2000": 12.8
+  },
+  "base_charge_dollars": 4.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 5.566
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [
+    {
+      "kind": "fee_when_not_on_autopay",
+      "amount_dollars": 5.0,
+      "per": "billing period",
+      "included_in_printed_prices": false,
+      "wording": "You will incur a fee of $5.00 per billing period if you are not enrolled in Autopay."
+    }
+  ],
+  "requirements": [],
+  "notes": "",
+  "worked_examples": [
+    {
+      "kwh": 300,
+      "bill_dollars": 45.36
+    },
+    {
+      "kwh": 900,
+      "bill_dollars": 119.96
+    },
+    {
+      "kwh": 1776,
+      "bill_dollars": 228.88
+    }
+  ]
+}

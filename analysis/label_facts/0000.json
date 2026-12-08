@@ -1,0 +1,29 @@
+{
+  "file": "0000.pdf",
+  "provider": "True Power",
+  "plan": "True Value 24",
+  "term_months": 24,
+  "label_date": "2026-11-25",
+  "printed_avg_price_cents": {
+    "500": 12.9,
+    "1000": 12.5,
+    "2000": 12.3
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 5.21
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": ""
+}

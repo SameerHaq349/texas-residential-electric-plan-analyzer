@@ -1,0 +1,45 @@
+{
+ "label": {
+  "term_months": 24,
+  "printed_prices": {
+   "kwh_500": 13.4,
+   "kwh_1000": 13.4,
+   "kwh_2000": 13.5
+  },
+  "base_charge_dollars": 0.0,
+  "energy_tiers": [
+   {
+    "from_kwh": 0,
+    "to_kwh": null,
+    "rate_cents": 6.676
+   }
+  ],
+  "delivery_treatment": "printed",
+  "delivery_fixed_dollars": 4.06,
+  "delivery_per_kwh_cents": 6.8673,
+  "usage_credits": [],
+  "minimum_usage_fee": null,
+  "autopay_credit": {
+   "amount_dollars": 5.0,
+   "card_required": false,
+   "first_bill_without_autopay": false,
+   "paperless_required": true,
+   "label_wording": "Auto Pay & Paperless Credit: $5.00 per month. The Auto Pay and Paperless Communication Credit will not be applied to any billing cycle in which any of the following occur: (1) you opt out of (or otherwise cause to stop) Auto Pay or Paperless Communications,(2) you fail to maintain a valid email address on file, or (3) your most recent invoice becomes overdue due to Auto Pay failure resulting from either a lack of funds or incorrect payment information."
+  },
+  "no_autopay_fee": null,
+  "one_time_fees": [],
+  "one_time_credits": [],
+  "card_fee": null,
+  "requires_autopay": false,
+  "requires_paperless": true,
+  "flagged": false,
+  "flag_reason": null,
+  "unhandled_rules": []
+ },
+ "tokens": {
+  "input": 3091,
+  "output": 791,
+  "cache_write": 0,
+  "cache_read": 6854
+ }
+}

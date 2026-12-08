@@ -1,0 +1,31 @@
+{
+  "file": "0108.pdf",
+  "provider": "Ranchero Power",
+  "plan": "Ranchero No Worries - 6",
+  "term_months": 6,
+  "label_date": "2026-11-30",
+  "printed_avg_price_cents": {
+    "500": 12.3,
+    "1000": 11.4,
+    "2000": 10.9
+  },
+  "base_charge_dollars": 4.95,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 3.6317
+    }
+  ],
+  "delivery": {
+    "treatment": "passed_through_no_numbers_printed",
+    "fixed_dollars": null,
+    "per_kwh_cents": null
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [
+    "restricted product: 'not available for customers represented by a 3rd party client agent broker'"
+  ],
+  "notes": "Energy charge is printed in dollars per kWh (0.036317) and converted here to cents. Delivery lines read '$--' with a link to the provider's website for current charges. The printed prices sit away from their labels in the PDF's text."
+}

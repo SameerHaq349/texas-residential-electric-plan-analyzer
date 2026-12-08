@@ -1,0 +1,35 @@
+{
+  "file": "0028.pdf",
+  "provider": "Spark Energy",
+  "plan": "Sure Saver 12",
+  "term_months": 12,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 18.2,
+    "1000": 7.8,
+    "2000": 12.6
+  },
+  "base_charge_dollars": 0.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 10.49
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [
+    {
+      "min_kwh": 1001,
+      "amount_dollars": 100.0,
+      "wording": "With this energy plan, if your monthly usage is greater than 1,000 kWh, then you will receive a $100 monthly service fee credit."
+    }
+  ],
+  "other_items": [],
+  "requirements": [],
+  "notes": "Label also prints small-commercial prices and delivery charges; only the residential row is used. It prints a 'Minimum Usage Fee $0.00 per bill month if usage < 1000 kWh' line, which is a fee of zero. NEEDS HUMAN REVIEW: the sentence says 'greater than 1,000 kWh', which the standard rule stores as 1001. But the printed 7.8 cents at exactly 1,000 kWh is only reproduced if the $100 credit applies at 1,000 kWh; with 1001 the calculation gives 17.8. By the owner's decision of 2026-12-02 the wording is followed, the price check fails, and the label goes to the review table."
+}

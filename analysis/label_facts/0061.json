@@ -1,0 +1,29 @@
+{
+  "file": "0061.pdf",
+  "provider": "AE Texas",
+  "plan": "Fixed Price - Smarter Secure",
+  "term_months": 36,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 14.5,
+    "1000": 14.1,
+    "2000": 13.9
+  },
+  "base_charge_dollars": 0.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 6.79
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": "Energy charge is printed in dollars per kWh ($0.0679) and converted here to cents; delivery is printed as $0.068673 per kWh. The PDF's extracted text drops letters (for example 'lectricit Fact Lael'), so the values were confirmed from the page itself. The contract term is not in the plan name."
+}

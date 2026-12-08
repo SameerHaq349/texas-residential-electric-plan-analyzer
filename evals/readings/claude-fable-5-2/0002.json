@@ -1,0 +1,45 @@
+{
+ "label": {
+  "term_months": 18,
+  "printed_prices": {
+   "kwh_500": 20.0,
+   "kwh_1000": 7.1,
+   "kwh_2000": 13.1
+  },
+  "base_charge_dollars": 0.0,
+  "energy_tiers": [
+   {
+    "from_kwh": 0,
+    "to_kwh": null,
+    "rate_cents": 12.3267
+   }
+  ],
+  "delivery_treatment": "passed_through_not_printed",
+  "delivery_fixed_dollars": null,
+  "delivery_per_kwh_cents": null,
+  "usage_credits": [
+   {
+    "min_kwh": 1000,
+    "amount_dollars": 125.0,
+    "label_wording": "Monthly Bill Credit: $125.00 Per billing cycle > 999 kWh"
+   }
+  ],
+  "minimum_usage_fee": null,
+  "autopay_credit": null,
+  "no_autopay_fee": null,
+  "one_time_fees": [],
+  "one_time_credits": [],
+  "card_fee": null,
+  "requires_autopay": false,
+  "requires_paperless": true,
+  "flagged": false,
+  "flag_reason": null,
+  "unhandled_rules": []
+ },
+ "tokens": {
+  "input": 2821,
+  "output": 836,
+  "cache_write": 6299,
+  "cache_read": 0
+ }
+}

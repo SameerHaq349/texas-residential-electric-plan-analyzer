@@ -1,0 +1,29 @@
+{
+  "file": "0049.pdf",
+  "provider": "Spark Energy",
+  "plan": "Choose 3",
+  "term_months": 3,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 11.5,
+    "1000": 11.1,
+    "2000": 10.9
+  },
+  "base_charge_dollars": 0.0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 3.79
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": "Label also prints small-commercial prices and delivery charges; only the residential row is used. It prints a 'Minimum Usage Fee $0.00 per bill month if usage < 1000 kWh' line, which is a fee of zero."
+}

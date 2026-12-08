@@ -1,0 +1,45 @@
+{
+ "label": {
+  "term_months": 3,
+  "printed_prices": {
+   "kwh_500": 11.4,
+   "kwh_1000": 11.4,
+   "kwh_2000": 11.5
+  },
+  "base_charge_dollars": 0.0,
+  "energy_tiers": [
+   {
+    "from_kwh": 0,
+    "to_kwh": null,
+    "rate_cents": 4.676
+   }
+  ],
+  "delivery_treatment": "printed",
+  "delivery_fixed_dollars": 4.06,
+  "delivery_per_kwh_cents": 6.8673,
+  "usage_credits": [],
+  "minimum_usage_fee": null,
+  "autopay_credit": {
+   "amount_dollars": 5.0,
+   "card_required": false,
+   "first_bill_without_autopay": false,
+   "paperless_required": true,
+   "label_wording": "Auto Pay & Paperless Credit: $5.00 per month"
+  },
+  "no_autopay_fee": null,
+  "one_time_fees": [],
+  "one_time_credits": [],
+  "card_fee": null,
+  "requires_autopay": false,
+  "requires_paperless": true,
+  "flagged": false,
+  "flag_reason": null,
+  "unhandled_rules": []
+ },
+ "tokens": {
+  "input": 3151,
+  "output": 869,
+  "cache_write": 0,
+  "cache_read": 6854
+ }
+}

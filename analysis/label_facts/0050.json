@@ -1,0 +1,39 @@
+{
+  "file": "0050.pdf",
+  "provider": "Rhythm",
+  "plan": "Digital Choice 24",
+  "term_months": 24,
+  "label_date": "2026-12-01",
+  "printed_avg_price_cents": {
+    "500": 13.4,
+    "1000": 13.4,
+    "2000": 13.5
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 6.676
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [
+    {
+      "kind": "credit_when_on_autopay_and_paperless",
+      "amount_dollars": 5.0,
+      "per": "month",
+      "included_in_printed_prices": true,
+      "wording": "Auto Pay & Paperless Credit: $5.00 per month. The Auto Pay and Paperless Communication Credit will not be applied to any billing cycle in which ... you opt out of (or otherwise cause to stop) Auto Pay or Paperless Communications ..."
+    }
+  ],
+  "requirements": [
+    "paperless product"
+  ],
+  "notes": ""
+}

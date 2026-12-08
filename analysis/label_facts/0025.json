@@ -1,0 +1,29 @@
+{
+  "file": "0025.pdf",
+  "provider": "SmartEnergy",
+  "plan": "SmartGreen 3",
+  "term_months": 3,
+  "label_date": "2026-11-06",
+  "printed_avg_price_cents": {
+    "500": 10.9,
+    "1000": 10.0,
+    "2000": 9.5
+  },
+  "base_charge_dollars": 4.95,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 2.23
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": ""
+}

@@ -1,0 +1,13 @@
+# Never sent to a Docker build. The Dockerfile copies only the files it names; this list keeps
+# secrets, personal files and large folders out of what Docker is handed in the first place.
+.env
+MonthlyData.csv
+.git
+.venv
+**/node_modules
+**/__pycache__
+ui/dist
+analysis
+evals
+tests
+docs

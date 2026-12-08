@@ -1,0 +1,29 @@
+{
+  "file": "0138.pdf",
+  "provider": "Chariot Energy",
+  "plan": "Chariot Choice 36",
+  "term_months": 36,
+  "label_date": "2026-11-02",
+  "printed_avg_price_cents": {
+    "500": 13.7,
+    "1000": 13.3,
+    "2000": 13.1
+  },
+  "base_charge_dollars": 0,
+  "energy_charge_tiers": [
+    {
+      "from_kwh": 0,
+      "to_kwh": null,
+      "rate_cents": 6.07
+    }
+  ],
+  "delivery": {
+    "treatment": "listed",
+    "fixed_dollars": 4.06,
+    "per_kwh_cents": 6.8673
+  },
+  "usage_credits": [],
+  "other_items": [],
+  "requirements": [],
+  "notes": "Base Monthly Charge, Minimum Usage Charge and Residential Usage Credit lines all read N/A."
+}
